@@ -502,3 +502,33 @@ Verification:
 Stage Summary:
 - Hero video now fills the entire screen on all devices; copy sits at the bottom so the video is fully visible above.
 - AI assistant renamed to Marvin (system prompt, greeting, and chat header all updated).
+
+---
+Task ID: 31 (username + password admin login)
+Agent: main (Z.ai Code)
+Task: Change admin login to require username + password. Credentials: Username123! / Password123!
+
+Work Log:
+- Rewrote src/lib/admin-auth.ts: added ADMIN_USERNAME_KEY constant, getSetting() helper, deriveCookieValue now takes (username, password) → SHA-256(username:password). Replaced validateAdminPassword with validateAdminCredentials(username, password). isAdminLoggedIn + requireAdmin now read BOTH stored username and password to derive the expected cookie value.
+- Updated src/app/api/admin/auth/route.ts POST: now accepts { username, password } body, validates both, returns 400 if either missing, 401 if wrong, sets cookie = deriveCookieValue(username, password) on success.
+- Rewrote src/app/admin/login/page.tsx: added username field (with User icon, autoComplete="username") above the password field. Form submits { username, password }. Validation toast requires both fields.
+- Updated src/app/api/admin/settings/route.ts: added ADMIN_USERNAME_KEY to ALLOWED_KEYS (writable) and REDACTED_KEYS (never returned in GET). PUT skips empty username OR password so blank fields keep existing credentials.
+- Updated src/app/admin/(dashboard)/settings/page.tsx: Seguridad section now has both "Usuario admin" and "Contraseña admin" fields (both with "leave blank to keep current" placeholders).
+- Updated prisma/seed.ts: admin_username = "Username123!", admin_password = "Password123!".
+- Set credentials in the live DB via script.
+
+Verification:
+- curl wrong creds → 401 "Usuario o contraseña incorrectos" ✓
+- curl password-only (old format) → 400 "Usuario requerido" ✓
+- curl correct creds (Username123! / Password123!) → 200 + cookie set ✓
+- Authenticated request with cookie → 200 with data ✓
+- Unauthenticated request → 401 ✓
+- Browser login: filled username + password → redirected to /admin dashboard ✓
+- Login page UI has both USUARIO and CONTRASEÑA fields + Fogo logo ✓
+- Lint: 0 errors. TypeScript: 0 errors in src/.
+
+Stage Summary:
+- Admin portal now requires username + password to log in.
+- Credentials: Username = "Username123!", Password = "Password123!"
+- Both are editable in the admin Settings → Seguridad section.
+- Old sessions/cookies invalidated (cookie value now derives from username:password).

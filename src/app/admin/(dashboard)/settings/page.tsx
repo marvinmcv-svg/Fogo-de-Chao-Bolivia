@@ -212,8 +212,23 @@ export default function AdminSettings() {
             </div>
             <div className="space-y-1.5 max-w-md">
               <Label
-                htmlFor="admin_password"
+                htmlFor="admin_username"
                 className="text-cream/70 text-[11px] uppercase tracking-[0.18em]"
+              >
+                Usuario admin (déjalo vacío para mantener el actual)
+              </Label>
+              <Input
+                id="admin_username"
+                type="text"
+                value={settings["admin_username"] ?? ""}
+                onChange={(e) => update("admin_username", e.target.value)}
+                placeholder="Déjalo vacío para mantener el actual"
+                autoComplete="username"
+                className="bg-background/60 border-ember/30 text-cream"
+              />
+              <Label
+                htmlFor="admin_password"
+                className="text-cream/70 text-[11px] uppercase tracking-[0.18em] pt-2 block"
               >
                 Contraseña admin (déjala vacía para mantener la actual)
               </Label>

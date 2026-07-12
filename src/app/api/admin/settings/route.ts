@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { isAdminLoggedIn, ADMIN_PASSWORD_KEY } from "@/lib/admin-auth";
+import { isAdminLoggedIn, ADMIN_PASSWORD_KEY, ADMIN_USERNAME_KEY } from "@/lib/admin-auth";
 
 /**
  * Keys that the admin UI is allowed to read/write via this endpoint.
@@ -29,12 +29,13 @@ const ALLOWED_KEYS = new Set<string>([
   "google_rating",
   "facebook_rating",
   "happy_customers",
-  // Security key — writable (to change the password), never readable.
+  // Security keys — writable (to change credentials), never readable.
+  ADMIN_USERNAME_KEY,
   ADMIN_PASSWORD_KEY,
 ]);
 
 /** Keys that must NEVER be returned by GET (sensitive). */
-const REDACTED_KEYS = new Set<string>([ADMIN_PASSWORD_KEY]);
+const REDACTED_KEYS = new Set<string>([ADMIN_USERNAME_KEY, ADMIN_PASSWORD_KEY]);
 
 export async function GET(req: NextRequest) {
   if (!(await isAdminLoggedIn(req))) {
@@ -66,10 +67,11 @@ export async function PUT(req: NextRequest) {
       typeof v === "string"
   ) as [string, string][];
 
-  // Skip empty admin_password so the user can keep the existing one by
-  // leaving the field blank in the UI.
+  // Skip empty admin_username / admin_password so the user can keep the
+  // existing credentials by leaving the fields blank in the UI.
   const filtered = entries.filter(
-    ([k, v]) => !(k === ADMIN_PASSWORD_KEY && !v.trim())
+    ([k, v]) =>
+      !((k === ADMIN_PASSWORD_KEY || k === ADMIN_USERNAME_KEY) && !v.trim())
   );
 
   try {

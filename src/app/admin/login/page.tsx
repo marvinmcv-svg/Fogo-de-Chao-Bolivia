@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { User, Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,14 +12,19 @@ import { useToast } from "@/hooks/use-toast";
 export default function AdminLoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const [username, setUsername] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [show, setShow] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!password.trim()) {
-      toast({ title: "Contraseña requerida", variant: "destructive" });
+    if (!username.trim() || !password.trim()) {
+      toast({
+        title: "Campos requeridos",
+        description: "Ingresa usuario y contraseña.",
+        variant: "destructive",
+      });
       return;
     }
     setLoading(true);
@@ -27,13 +32,13 @@ export default function AdminLoginPage() {
       const res = await fetch("/api/admin/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ username, password }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
         toast({
           title: "Acceso denegado",
-          description: data.error ?? "Contraseña incorrecta",
+          description: data.error ?? "Usuario o contraseña incorrectos",
           variant: "destructive",
         });
         setLoading(false);
@@ -87,6 +92,29 @@ export default function AdminLoginPage() {
           <div className="gold-divider mb-8" />
 
           <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Username */}
+            <div className="space-y-2">
+              <Label
+                htmlFor="username"
+                className="text-cream/80 text-xs uppercase tracking-[0.2em]"
+              >
+                Usuario
+              </Label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gold/60" />
+                <Input
+                  id="username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Ingresa tu usuario"
+                  autoComplete="username"
+                  className="pl-10 pr-4 bg-background/60 border-gold/25 text-cream placeholder:text-cream/30 focus-visible:border-gold/50 focus-visible:ring-gold/20 h-11"
+                />
+              </div>
+            </div>
+
+            {/* Password */}
             <div className="space-y-2">
               <Label
                 htmlFor="password"
@@ -102,7 +130,7 @@ export default function AdminLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Ingresa tu contraseña"
-                  autoFocus
+                  autoComplete="current-password"
                   className="pl-10 pr-10 bg-background/60 border-gold/25 text-cream placeholder:text-cream/30 focus-visible:border-gold/50 focus-visible:ring-gold/20 h-11"
                 />
                 <button

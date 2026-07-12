@@ -4,29 +4,32 @@ import { db } from "@/lib/db";
 
 export const ADMIN_COOKIE = "fogo_admin";
 export const ADMIN_PASSWORD_KEY = "admin_password";
+export const ADMIN_USERNAME_KEY = "admin_username";
 
 /**
- * Read the admin password stored in SiteSetting.
+ * Read a setting value from SiteSetting by key.
  */
-async function getAdminPassword(): Promise<string | null> {
+async function getSetting(key: string): Promise<string | null> {
   const setting = await db.siteSetting.findUnique({
-    where: { key: ADMIN_PASSWORD_KEY },
+    where: { key },
   });
   return setting?.value ?? null;
 }
 
 /**
- * Compute the deterministic cookie value we expect for a given password.
- * We store SHA-256(password) on the client so that:
- *   1. The cookie value is not the plaintext password.
+ * Compute the deterministic cookie value we expect for a given username+password.
+ * We store SHA-256(username + ":" + password) on the client so that:
+ *   1. The cookie value is not the plaintext credentials.
  *   2. We can verify the cookie without keeping a separate session table.
- *   3. Changing the password in DB automatically invalidates all old cookies.
+ *   3. Changing either the username OR password in DB invalidates all old cookies.
  *
  * Note: this is HMAC-style derivation, not a session token. If you need true
  * session revocation, switch to a server-side session table.
  */
-export function deriveCookieValue(password: string): string {
-  return createHash("sha256").update(password, "utf8").digest("hex");
+export function deriveCookieValue(username: string, password: string): string {
+  return createHash("sha256")
+    .update(`${username}:${password}`, "utf8")
+    .digest("hex");
 }
 
 /**
@@ -63,18 +66,20 @@ function readAdminCookie(cookieHeader: string): string | null {
  * Check if the incoming Request is from an authenticated admin.
  * Uses the cookie on the Request object (for API route handlers).
  *
- * Security: verifies that the cookie value equals the SHA-256 of the stored
- * password (constant-time). Cookie presence alone is NOT sufficient.
+ * Security: verifies that the cookie value equals the SHA-256 of
+ * (storedUsername:storedPassword) using constant-time comparison.
+ * Cookie presence alone is NOT sufficient.
  */
 export async function isAdminLoggedIn(req: Request): Promise<boolean> {
   const cookieHeader = req.headers.get("cookie") ?? "";
   const cookieValue = readAdminCookie(cookieHeader);
   if (!cookieValue) return false;
 
-  const stored = await getAdminPassword();
-  if (!stored) return false;
+  const storedUsername = await getSetting(ADMIN_USERNAME_KEY);
+  const storedPassword = await getSetting(ADMIN_PASSWORD_KEY);
+  if (!storedUsername || !storedPassword) return false;
 
-  const expected = deriveCookieValue(stored);
+  const expected = deriveCookieValue(storedUsername, storedPassword);
   return safeEqual(cookieValue, expected);
 }
 
@@ -87,21 +92,27 @@ export async function requireAdmin(): Promise<boolean> {
   const cookie = store.get(ADMIN_COOKIE);
   if (!cookie?.value) return false;
 
-  const stored = await getAdminPassword();
-  if (!stored) return false;
+  const storedUsername = await getSetting(ADMIN_USERNAME_KEY);
+  const storedPassword = await getSetting(ADMIN_PASSWORD_KEY);
+  if (!storedUsername || !storedPassword) return false;
 
-  const expected = deriveCookieValue(stored);
+  const expected = deriveCookieValue(storedUsername, storedPassword);
   return safeEqual(cookie.value, expected);
 }
 
 /**
- * Validate a candidate password against the stored admin password.
+ * Validate a candidate username + password against the stored credentials.
  * Uses constant-time comparison to mitigate timing attacks.
  */
-export async function validateAdminPassword(
-  candidate: string
+export async function validateAdminCredentials(
+  candidateUsername: string,
+  candidatePassword: string
 ): Promise<boolean> {
-  const stored = await getAdminPassword();
-  if (!stored) return false;
-  return safeEqual(candidate, stored);
+  const storedUsername = await getSetting(ADMIN_USERNAME_KEY);
+  const storedPassword = await getSetting(ADMIN_PASSWORD_KEY);
+  if (!storedUsername || !storedPassword) return false;
+  return (
+    safeEqual(candidateUsername, storedUsername) &&
+    safeEqual(candidatePassword, storedPassword)
+  );
 }

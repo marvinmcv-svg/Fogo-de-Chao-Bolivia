@@ -170,7 +170,8 @@ async function main() {
     { key: "google_rating", value: "4.8" },
     { key: "facebook_rating", value: "4.7" },
     { key: "happy_customers", value: "+10k" },
-    { key: "admin_password", value: "fogo2025" },
+    { key: "admin_username", value: "Username123!" },
+    { key: "admin_password", value: "Password123!" },
   ];
   for (const s of settings) {
     await db.siteSetting.upsert({
