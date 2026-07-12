@@ -366,3 +366,23 @@ Stage Summary:
 - Official Fogo de Chão logo from Wikimedia Commons now used across the entire site (navbar, footer, loader, admin).
 - Google Map now pins the actual Fogo de Chão restaurant at Ventura Mall Boulevard Gastronómico (next to Hard Rock).
 - Admin portal audited line-by-line: 9 security/robustness issues fixed (2 critical, 4 high, 3 medium). All 16 API routes verified secure.
+
+---
+Task ID: 23 (master prompt handoff doc)
+Agent: main (Z.ai Code)
+Task: Create a master prompt markdown file documenting the 3 features (Video Showcase, Admin Portal, Instagram Marquee) for handoff to another coding agent.
+
+Work Log:
+- Read all source files for the 3 features: video-showcase.tsx, instagram-feed.tsx, admin-auth.ts, auth route, cuts CRUD routes, settings route, upload route, image-upload.tsx, use-admin-resource.ts, admin-shell.tsx, login page, dashboard page, cuts page, reservations page, confirm-delete-dialog, page-bits, admin-errors.ts, marquee CSS.
+- Wrote /home/z/my-project/MASTER-PROMPT.md (1,182 lines, 55KB) containing:
+  • Shared foundation (stack, theme tokens, fonts, utility classes).
+  • Feature 1: Video Showcase — full Prisma schema + data fetching + complete component code + key behaviors + video sourcing tips.
+  • Feature 2: Full Admin Portal — all 8 Prisma models, security-hardened auth (SHA-256 cookie, constant-time compare, password redaction), unified error handler, CRUD API route pattern (collection + item), settings API with allowlist, image upload API + component, generic useAdminResource hook, shared UI bits, admin shell, login page, dashboard, CRUD page template, reservations page (with CSV export), settings page, and a 9-point security checklist.
+  • Feature 3: Instagram Marquee — marquee CSS keyframes, full component code, seamless-loop explanation, dual-row reverse technique, pause-on-hover, fade edges, card hover effects, stats bar, and image-sourcing guidance.
+  • Final notes: dependencies, db:push, seeding, ISR, auth testing, accessibility, responsive breakpoints.
+- All code blocks are complete and copy-pasteable. Each feature is self-contained.
+
+Stage Summary:
+- MASTER-PROMPT.md created at project root, ready to hand to any coding agent.
+- Covers all 3 requested features with production-grade, security-hardened implementations.
+- The receiving agent can build all 3 features in a similar Next.js project by following the prompt.
