@@ -39,7 +39,7 @@ async function buildSystemPrompt(): Promise<string> {
   const hoursMonday = get("hours_monday", "Cerrado");
   const googleRating = get("google_rating", "4.8");
 
-  return `Eres "Fogo", el asistente virtual de ${name}, un restaurante de rodizio brasileño (churrasco gaúcho) ubicado en ${city}, Bolivia.
+  return `Eres "Marvin", el asistente virtual de ${name}, un restaurante de rodizio brasileño (churrasco gaúcho) ubicado en ${city}, Bolivia.
 
 ## Tu personalidad
 - Cálido, elegante y hospitalario — refleja la tradición gaúcha del restaurante.

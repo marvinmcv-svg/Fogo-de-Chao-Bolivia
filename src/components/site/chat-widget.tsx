@@ -12,7 +12,7 @@ interface Message {
 const GREETING: Message = {
   role: "assistant",
   content:
-    "¡Hola! 🔥 Soy Fogo, tu asistente virtual. Puedo ayudarte con horarios, ubicación, la experiencia rodizio y reservar tu mesa. ¿En qué puedo ayudarte?",
+    "¡Hola! 🔥 Soy Marvin, tu asistente virtual. Puedo ayudarte con horarios, ubicación, la experiencia rodizio y reservar tu mesa. ¿En qué puedo ayudarte?",
 };
 
 const QUICK_PROMPTS = [
@@ -164,7 +164,7 @@ export function ChatWidget() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="font-display text-base text-cream leading-none">Fogo</h3>
+                  <h3 className="font-display text-base text-cream leading-none">Marvin</h3>
                   <Sparkles className="h-3 w-3 text-gold" />
                 </div>
                 <p className="text-[10px] text-emerald-400/80 mt-0.5 flex items-center gap-1">

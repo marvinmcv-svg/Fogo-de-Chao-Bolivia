@@ -481,3 +481,24 @@ Work Log:
 Stage Summary:
 - Deployment failure fixed: Prisma query logging disabled (biggest memory fix), 16 TypeScript errors fixed, dev server properly detached.
 - Server now running stably on port 3000 with all routes working: homepage, admin portal, chat API, hero video, logo.
+
+---
+Task ID: 30 (full-screen hero video + rename bot to Marvin)
+Agent: main (Z.ai Code)
+Task: (1) Make hero video fill the entire screen, push title/copy to the bottom, (2) rename AI bot to Marvin.
+
+Work Log:
+- Rewrote hero.tsx: removed the mobile/desktop split layout. Now a single full-screen video background (absolute inset-0, object-cover) on ALL breakpoints. Copy container uses `flex flex-col justify-end` so the headline, sub, description, CTAs, and stats are pushed to the BOTTOM of the viewport. Gradient overlays: light at top (navbar legibility), strong at bottom (copy legibility). Upper/middle video fully visible.
+- Renamed bot from "Fogo" to "Marvin":
+  • src/app/api/chat/route.ts: system prompt now says `Eres "Marvin", el asistente virtual...`
+  • src/components/site/chat-widget.tsx: greeting "¡Hola! 🔥 Soy Marvin, tu asistente virtual..." + header name "Marvin".
+
+Verification:
+- Mobile hero: VLM confirmed "video showing as full background covering entire screen, title and copy pushed to bottom, upper/middle video clearly visible without text". Video playing (paused=false, readyState=4). ✓
+- Chat API: "Hola, ¿quién eres?" → "¡Hola! Soy Marvin, el asistente virtual de Fogo de Chão..." ✓
+- Chat widget header shows "Marvin" + greeting mentions Marvin. ✓
+- Lint: 0 errors.
+
+Stage Summary:
+- Hero video now fills the entire screen on all devices; copy sits at the bottom so the video is fully visible above.
+- AI assistant renamed to Marvin (system prompt, greeting, and chat header all updated).
