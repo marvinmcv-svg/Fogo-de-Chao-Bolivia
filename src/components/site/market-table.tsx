@@ -6,7 +6,7 @@ import { STATIC_IMAGES, MARKET_TABLE_ITEMS } from "@/lib/content";
 
 export function MarketTable() {
   return (
-    <section id="market" className="relative py-24 md:py-32 bg-card/30 overflow-hidden">
+    <section id="market" className="relative py-14 md:py-24 lg:py-32 bg-card/30 overflow-hidden">
       <div className="container mx-auto max-w-7xl px-5">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           {/* Image */}

@@ -3,14 +3,15 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Flame, UtensilsCrossed, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { STATIC_IMAGES } from "@/lib/content";
 import type { SettingMap } from "@/lib/content";
 import { Counter } from "@/components/site/counter";
 
+const HERO_VIDEO = "/videos/hero-rodizio.mp4";
+const HERO_POSTER = "/videos/hero-rodizio-poster.jpg";
+
 export function Hero({ settings }: { settings?: SettingMap }) {
   const { scrollYProgress } = useScroll();
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "40%"]);
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const opacity = useTransform(scrollYProgress, [0, 0.4], [1, 0]);
 
   const headline = settings?.hero_headline ?? "Fogo de Chão";
   const sub = settings?.hero_sub ?? "El ritual del fuego. El arte del churrasco.";
@@ -25,21 +26,44 @@ export function Hero({ settings }: { settings?: SettingMap }) {
   const firstPart = headlineParts.join(" ");
 
   return (
-    <section id="top" className="relative min-h-screen w-full overflow-hidden grain">
-      {/* Background image with kenburns + parallax */}
-      <motion.div className="absolute inset-0" style={{ y }}>
-        <img
-          src={STATIC_IMAGES.hero}
-          alt="Fogo de Chão — churrasco al fuego"
-          className="h-[115%] w-full object-cover animate-kenburns"
+    <section id="top" className="relative min-h-screen w-full overflow-hidden grain bg-charcoal">
+      {/* ─────────── MOBILE: full-bleed video background ─────────── */}
+      <div className="lg:hidden absolute inset-0">
+        <video
+          src={HERO_VIDEO}
+          poster={HERO_POSTER}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/50 to-charcoal" />
-        <div className="absolute inset-0 bg-gradient-to-r from-charcoal/80 via-transparent to-charcoal/60" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_30%,_rgba(20,15,10,0.85)_100%)]" />
-      </motion.div>
+        {/* Overlays for legibility — heavier at bottom where copy sits */}
+        <div className="absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/30 to-charcoal" />
+        <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/40 to-transparent" />
+      </div>
 
-      {/* Vertical side label */}
-      <div className="hidden md:flex absolute left-6 top-1/2 -translate-y-1/2 flex-col items-center gap-4 z-20">
+      {/* ─────────── DESKTOP: ambient background + split layout ─────────── */}
+      <div className="hidden lg:block absolute inset-0">
+        {/* Subtle dark base */}
+        <div className="absolute inset-0 bg-charcoal" />
+        {/* Faint video echo on the far right for ambiance (low opacity, blurred) */}
+        <video
+          src={HERO_VIDEO}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute right-0 top-0 h-full w-2/3 object-cover opacity-20 blur-sm"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-charcoal via-charcoal/80 to-charcoal/40" />
+        {/* Ember glows */}
+        <div className="absolute -top-32 -left-20 h-96 w-96 rounded-full bg-ember/10 blur-[120px]" />
+        <div className="absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-gold/5 blur-[100px]" />
+      </div>
+
+      {/* Vertical side label (desktop only) */}
+      <div className="hidden lg:flex absolute left-6 top-1/2 -translate-y-1/2 flex-col items-center gap-4 z-20">
         <span className="h-16 w-px bg-gradient-to-b from-transparent to-gold/60" />
         <span className="vertical-text text-[10px] tracking-[0.4em] uppercase text-gold/70">
           {city}
@@ -47,138 +71,176 @@ export function Hero({ settings }: { settings?: SettingMap }) {
         <span className="h-16 w-px bg-gradient-to-t from-transparent to-gold/60" />
       </div>
 
-      {/* Right side social */}
-      <div className="hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 flex-col items-center gap-5 z-20">
-        <span className="h-12 w-px bg-gradient-to-b from-transparent to-gold/40" />
-        <a
-          href={settings?.instagram ?? "https://www.instagram.com/fogodechao.bo/?hl=es"}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-cream/60 hover:text-gold transition-colors text-xs tracking-[0.3em] vertical-text"
-        >
-          Instagram
-        </a>
-        <span className="h-12 w-px bg-gradient-to-t from-transparent to-gold/40" />
-      </div>
-
-      {/* Main content */}
+      {/* ─────────── Content ─────────── */}
       <motion.div
         style={{ opacity }}
-        className="relative z-10 min-h-screen flex flex-col items-center justify-center text-center px-5 pt-20 pb-16"
+        className="relative z-10 min-h-screen flex items-center px-5 sm:px-8 lg:px-20 pt-24 pb-20 lg:pt-20 lg:pb-16"
       >
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.2 }}
-          className="flex items-center gap-4 mb-7"
-        >
-          <span className="h-px w-12 bg-gold/60" />
-          <span className="inline-flex items-center gap-2 text-gold text-[11px] tracking-[0.4em] uppercase">
-            <Flame className="h-3.5 w-3.5 animate-flicker" strokeWidth={1.5} />
-            Desde la tradición gaúcha
-          </span>
-          <span className="h-px w-12 bg-gold/60" />
-        </motion.div>
+        <div className="w-full max-w-7xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+          {/* LEFT: copy */}
+          <div className="flex flex-col items-center lg:items-start text-center lg:text-left order-2 lg:order-1">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.2 }}
+              className="flex items-center gap-3 mb-5"
+            >
+              <span className="h-px w-8 sm:w-12 bg-gold/60" />
+              <span className="inline-flex items-center gap-2 text-gold text-[10px] sm:text-[11px] tracking-[0.35em] sm:tracking-[0.4em] uppercase">
+                <Flame className="h-3.5 w-3.5 animate-flicker" strokeWidth={1.5} />
+                Desde la tradición gaúcha
+              </span>
+              <span className="h-px w-8 sm:w-12 bg-gold/60" />
+            </motion.div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.1, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="font-display font-medium text-cream leading-[0.95] text-[clamp(3rem,11vw,8.5rem)] tracking-tight"
-        >
-          {firstPart}{" "}
-          <span className="text-gold-gradient italic">{lastWord}</span>
-        </motion.h1>
+            <motion.h1
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.1, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="font-display font-medium text-cream leading-[0.95] text-[clamp(2.75rem,10vw,6rem)] tracking-tight"
+            >
+              {firstPart}{" "}
+              <span className="text-gold-gradient italic">{lastWord}</span>
+            </motion.h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.55 }}
-          className="mt-6 font-serif text-2xl md:text-3xl text-cream/85 italic max-w-2xl"
-        >
-          {sub}
-        </motion.p>
+            <motion.p
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.55 }}
+              className="mt-4 sm:mt-5 font-serif text-xl sm:text-2xl lg:text-3xl text-cream/85 italic max-w-xl"
+            >
+              {sub}
+            </motion.p>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.7 }}
-          className="mt-5 text-cream/60 max-w-xl text-base md:text-lg leading-relaxed"
-        >
-          {desc}
-        </motion.p>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.7 }}
+              className="mt-4 text-cream/65 max-w-lg text-sm sm:text-base lg:text-lg leading-relaxed"
+            >
+              {desc}
+            </motion.p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.85 }}
-          className="mt-10 flex flex-col sm:flex-row items-center gap-4"
-        >
-          <Button
-            asChild
-            size="lg"
-            className="bg-gold text-charcoal hover:bg-gold/90 font-medium tracking-wide px-9 py-6 rounded-none border border-gold/40 glow-pulse text-base"
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.85 }}
+              className="mt-7 sm:mt-9 flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full sm:w-auto"
+            >
+              <Button
+                asChild
+                size="lg"
+                className="bg-gold text-charcoal hover:bg-gold/90 font-medium tracking-wide px-7 sm:px-9 py-5 sm:py-6 rounded-none border border-gold/40 glow-pulse text-sm sm:text-base w-full sm:w-auto"
+              >
+                <a href="#reservations" className="flex items-center gap-2 justify-center">
+                  <UtensilsCrossed className="h-4 w-4" />
+                  Reservar Mesa
+                </a>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="border-gold/40 text-cream hover:bg-gold/10 hover:text-gold hover:border-gold font-medium tracking-wide px-7 sm:px-9 py-5 sm:py-6 rounded-none bg-transparent/40 backdrop-blur-sm text-sm sm:text-base w-full sm:w-auto"
+              >
+                <a href="#cuts">Explorar los Cortes</a>
+              </Button>
+            </motion.div>
+
+            {/* Stats strip — animated counters */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 1 }}
+              className="mt-10 sm:mt-14 grid grid-cols-3 gap-6 sm:gap-8 lg:gap-14 text-center lg:text-left w-full"
+            >
+              <div className="flex flex-col">
+                <span className="font-display text-2xl sm:text-3xl lg:text-4xl text-gold">
+                  <Counter to={15} prefix="+" />
+                </span>
+                <span className="mt-1 text-[9px] sm:text-[10px] lg:text-xs tracking-[0.2em] uppercase text-cream/50">
+                  Cortes Premium
+                </span>
+              </div>
+              <div className="flex flex-col">
+                <span className="font-display text-2xl sm:text-3xl lg:text-4xl text-gold">150°</span>
+                <span className="mt-1 text-[9px] sm:text-[10px] lg:text-xs tracking-[0.2em] uppercase text-cream/50">
+                  A la Parrilla
+                </span>
+              </div>
+              <div className="flex flex-col">
+                <span className="font-display text-2xl sm:text-3xl lg:text-4xl text-gold">100%</span>
+                <span className="mt-1 text-[9px] sm:text-[10px] lg:text-xs tracking-[0.2em] uppercase text-cream/50">
+                  Tradición Gaúcha
+                </span>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* RIGHT: framed video (desktop only) — fully visible, not cropped */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, x: 30 }}
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            transition={{ duration: 1.2, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="hidden lg:flex order-2 justify-center items-center"
           >
-            <a href="#reservations" className="flex items-center gap-2">
-              <UtensilsCrossed className="h-4 w-4" />
-              Reservar Mesa
-            </a>
-          </Button>
-          <Button
-            asChild
-            size="lg"
-            variant="outline"
-            className="border-gold/40 text-cream hover:bg-gold/10 hover:text-gold hover:border-gold font-medium tracking-wide px-9 py-6 rounded-none bg-transparent text-base"
-          >
-            <a href="#cuts">Explorar los Cortes</a>
-          </Button>
-        </motion.div>
+            <div className="relative">
+              {/* Decorative spinning ring behind frame */}
+              <div className="absolute -inset-8 rounded-full border border-gold/10 animate-spin-slow pointer-events-none" />
+              <div className="absolute -inset-14 rounded-full border border-gold/5 pointer-events-none" style={{ animation: "spin-slow 50s linear infinite reverse" }} />
 
-        {/* Stats strip — animated counters */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 1 }}
-          className="mt-16 grid grid-cols-3 gap-8 md:gap-16 text-center"
-        >
-          <div className="flex flex-col">
-            <span className="font-display text-3xl md:text-4xl text-gold">
-              <Counter to={15} prefix="+" />
-            </span>
-            <span className="mt-1 text-[10px] md:text-xs tracking-[0.2em] uppercase text-cream/50">
-              Cortes Premium
-            </span>
-          </div>
-          <div className="flex flex-col">
-            <span className="font-display text-3xl md:text-4xl text-gold">150°</span>
-            <span className="mt-1 text-[10px] md:text-xs tracking-[0.2em] uppercase text-cream/50">
-              A la Parrilla
-            </span>
-          </div>
-          <div className="flex flex-col">
-            <span className="font-display text-3xl md:text-4xl text-gold">100%</span>
-            <span className="mt-1 text-[10px] md:text-xs tracking-[0.2em] uppercase text-cream/50">
-              Tradición Gaúcha
-            </span>
-          </div>
-        </motion.div>
+              {/* Video frame — 9:16 vertical */}
+              <div className="relative w-[300px] xl:w-[340px] aspect-[9/16] overflow-hidden rounded-sm border border-gold/30 ember-glow bg-charcoal">
+                <video
+                  src={HERO_VIDEO}
+                  poster={HERO_POSTER}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="h-full w-full object-cover"
+                />
+                {/* Subtle top + bottom gradient inside frame */}
+                <div className="absolute inset-0 bg-gradient-to-t from-charcoal/50 via-transparent to-charcoal/30 pointer-events-none" />
+
+                {/* Top label badge */}
+                <div className="absolute top-4 left-4 flex items-center gap-2 bg-charcoal/70 backdrop-blur-sm border border-gold/30 px-3 py-1.5 rounded-sm">
+                  <Flame className="h-3 w-3 text-ember animate-flicker" strokeWidth={1.5} />
+                  <span className="text-[9px] tracking-[0.3em] uppercase text-gold">Rodizio</span>
+                </div>
+
+                {/* Bottom caption inside frame */}
+                <div className="absolute bottom-4 left-4 right-4">
+                  <p className="font-serif italic text-cream/90 text-sm leading-snug">
+                    Cortes premium. Tradición brasileña.
+                  </p>
+                </div>
+              </div>
+
+              {/* Floating stat badge */}
+              <motion.div
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute -left-10 top-1/4 bg-charcoal border border-gold/30 px-4 py-3 rounded-sm ember-glow text-center hidden xl:block"
+              >
+                <p className="font-display text-2xl text-gold">1979</p>
+                <p className="text-[9px] tracking-[0.2em] uppercase text-cream/55">Tradición</p>
+              </motion.div>
+            </div>
+          </motion.div>
+        </div>
       </motion.div>
 
-      {/* Scroll indicator */}
+      {/* Scroll indicator (desktop only — mobile copy is at bottom already) */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.4 }}
         style={{ opacity }}
-        className="absolute bottom-7 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2"
+        className="hidden lg:flex absolute bottom-7 left-1/2 -translate-x-1/2 z-20 flex-col items-center gap-2"
       >
-        <span className="text-[10px] tracking-[0.3em] uppercase text-cream/40">
-          Descubre
-        </span>
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-        >
+        <span className="text-[10px] tracking-[0.3em] uppercase text-cream/40">Descubre</span>
+        <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}>
           <ChevronDown className="h-5 w-5 text-gold/70" />
         </motion.div>
       </motion.div>

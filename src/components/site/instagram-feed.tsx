@@ -26,7 +26,7 @@ export function InstagramFeed() {
   const loop = [...POSTS, ...POSTS];
 
   return (
-    <section id="instagram" className="relative py-24 md:py-32 overflow-hidden bg-card/20">
+    <section id="instagram" className="relative py-14 md:py-24 lg:py-32 overflow-hidden bg-card/20">
       <div className="container mx-auto max-w-7xl px-5 mb-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>

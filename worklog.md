@@ -386,3 +386,43 @@ Stage Summary:
 - MASTER-PROMPT.md created at project root, ready to hand to any coding agent.
 - Covers all 3 requested features with production-grade, security-hardened implementations.
 - The receiving agent can build all 3 features in a similar Next.js project by following the prompt.
+
+---
+Task ID: 24-26 (hero video + mobile optimization)
+Agent: main (Z.ai Code)
+Task: (1) Replace hero with uploaded video, (2) ensure video visible + copy moved, (3) optimize public site + admin portal for mobile.
+
+Work Log:
+- Copied uploaded video (🔥 Cortes premium...mp4, 1.9MB, 720×1280 vertical 9:16) to public/videos/hero-rodizio.mp4. Extracted poster frame at 1s with ffmpeg → public/videos/hero-rodizio-poster.jpg.
+- REBUILT hero.tsx with split-screen design:
+  • Mobile (< lg): Full-bleed video background (object-cover) with gradient overlays. Copy overlaid at center-bottom. Vertical video fills portrait screen perfectly. Video autoplays (muted, loop, playsInline).
+  • Desktop (lg+): Split layout — left column has copy (eyebrow, headline, sub, desc, CTAs, stats), right column has the video in an elegant 9:16 framed container with gold border + ember glow + spinning decorative rings + "Rodizio" label badge + caption "Cortes premium. Tradición brasileña." + floating "1979 Tradición" badge. Ambient video echo on far right (opacity-20, blurred).
+  • Verified: video plays on both mobile (paused=false, readyState=4, time=5.1s) and desktop.
+- MOBILE OPTIMIZATION (public site):
+  • Reduced ALL section padding from py-24 (96px) to py-14 (56px) on mobile across 12 section components. Desktop unchanged (py-24 lg:py-32).
+  • About section: reduced image heights (h-72→h-44, h-48→h-32 on mobile), reduced gap (gap-4→gap-3), removed pt-10 offset on mobile (pt-0 sm:pt-6 lg:pt-10), smaller floating badge (px-6 py-4 → px-4 py-3, text-2xl→text-xl on mobile). Fixed horizontal overflow.
+  • Experience section: token circles reduced (h-24 w-24 → h-20 w-20 on mobile), step card padding reduced (p-7 → p-5 on mobile), step number font reduced (text-5xl → text-4xl on mobile), bottom margin reduced (mb-20 → mb-14 on mobile).
+  • Video showcase: main player height reduced (60vh → 45vh on mobile).
+  • Quote banner: font size reduced (text-3xl → text-2xl on mobile).
+- MOBILE OPTIMIZATION (admin portal):
+  • Reservations table: wrapped in overflow-x-auto container + set min-w-[700px] so columns don't compress. Table scrolls horizontally within its container, page doesn't overflow.
+  • Dashboard recent reservations table: same overflow-x-auto + min-w-[500px] treatment.
+  • ALL admin dialogs: changed max-w-lg/max-w-sm to sm:max-w-lg/sm:max-w-sm so on mobile they use the shadcn default max-w-[calc(100%-2rem)] (16px edge padding), and expand to full width on sm+ screens. Applied to 7 DialogContent elements across cuts, gallery, testimonials, pricing, videos, reservations (2 dialogs).
+  • Dashboard stat cards: already grid-cols-2 on mobile (verified working).
+  • All CRUD page card grids: already grid-cols-1 on mobile (verified).
+  • Admin shell: mobile drawer already implemented (hamburger → Sheet from left).
+
+Verification (Agent Browser + VLM):
+- Mobile hero (390px): video playing as background, text readable, buttons stacked full-width and touch-friendly, video content (skewered meat) visible. ✓
+- Desktop hero (1440px): split-screen with copy left + framed vertical video right, video showing meat, official logo visible, premium layout. ✓
+- Mobile about section: images properly sized (no horizontal overflow), floating badge visible and not overflowing. ✓ (was broken before fix)
+- Mobile admin login: logo visible, password field and button properly sized for touch, no cramping. ✓
+- Mobile admin dashboard: 6 stat cards in 2×3 grid, recent reservations table visible, touch-friendly spacing, full-screen layout. ✓
+- Mobile admin reservations: filters stacked properly, table has horizontal scroll (766px table in 390px viewport, canScroll=true), no page overflow. ✓
+- Console: clean. Lint: 0 errors.
+
+Stage Summary:
+- Hero now features the user's uploaded video (vertical 9:16) in a premium split-screen layout on desktop and full-bleed background on mobile. Video is clearly visible (not cropped) on desktop, and fills the screen on mobile.
+- All public site sections optimized for mobile: reduced padding, responsive image heights, smaller text/badges on mobile, no horizontal overflow.
+- Admin portal optimized for mobile: tables scroll horizontally, dialogs have proper edge padding, all grids stack to 1 column.
+- VERIFICATION COMPLETE. Both public site and admin portal are mobile-optimized.

@@ -22,7 +22,7 @@ export function Location({ settings }: { settings?: SettingMap }) {
   const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
 
   return (
-    <section id="visit" className="relative py-24 md:py-32 bg-card/30">
+    <section id="visit" className="relative py-14 md:py-24 lg:py-32 bg-card/30">
       <div className="container mx-auto max-w-7xl px-5">
         {/* Heading */}
         <div className="text-center max-w-3xl mx-auto mb-16">

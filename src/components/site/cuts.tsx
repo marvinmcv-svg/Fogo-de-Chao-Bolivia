@@ -6,7 +6,7 @@ import type { MeatCut } from "@prisma/client";
 
 export function Cuts({ cuts }: { cuts: MeatCut[] }) {
   return (
-    <section id="cuts" className="relative py-24 md:py-32 overflow-hidden">
+    <section id="cuts" className="relative py-14 md:py-24 lg:py-32 overflow-hidden">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-ember/5 blur-[140px] pointer-events-none" />
 
       <div className="container mx-auto max-w-7xl px-5 relative">

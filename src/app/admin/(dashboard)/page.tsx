@@ -272,7 +272,7 @@ export default function AdminDashboard() {
                 </Link>
               </Button>
             </div>
-            <div className="p-2">
+            <div className="p-2 overflow-x-auto">
               {loading ? (
                 <div className="space-y-2 p-4">
                   {[0, 1, 2, 3].map((i) => (
@@ -288,7 +288,7 @@ export default function AdminDashboard() {
                   Aún no hay reservas.
                 </div>
               ) : (
-                <Table>
+                <Table className="min-w-[500px]">
                   <TableHeader>
                     <TableRow className="border-gold/10 hover:bg-transparent">
                       <TableHead className="text-cream/60">Cliente</TableHead>

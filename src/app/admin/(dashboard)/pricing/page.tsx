@@ -259,7 +259,7 @@ export default function AdminPricing() {
 
       {/* Form */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="bg-card border border-gold/25 text-cream max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="bg-card border border-gold/25 text-cream sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-display text-2xl text-cream">
               {editing ? "Editar plan" : "Nuevo plan"}

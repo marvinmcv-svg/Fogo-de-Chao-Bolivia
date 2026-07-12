@@ -40,7 +40,7 @@ export function VideoShowcaseSection({ videos }: { videos: VideoShowcase[] }) {
   if (!current) return null;
 
   return (
-    <section id="videos" className="relative py-24 md:py-32 overflow-hidden bg-charcoal">
+    <section id="videos" className="relative py-14 md:py-24 lg:py-32 overflow-hidden bg-charcoal">
       {/* Ember glow */}
       <div className="absolute top-1/2 left-1/4 -translate-y-1/2 h-96 w-96 rounded-full bg-ember/8 blur-[140px] pointer-events-none" />
 
@@ -100,7 +100,7 @@ export function VideoShowcaseSection({ videos }: { videos: VideoShowcase[] }) {
             loop
             muted={muted}
             playsInline
-            className="w-full h-[60vh] md:h-[70vh] object-cover"
+            className="w-full h-[45vh] sm:h-[55vh] md:h-[70vh] object-cover"
           />
           {/* Gradient overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-transparent to-charcoal/30 pointer-events-none" />

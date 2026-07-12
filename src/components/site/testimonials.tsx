@@ -17,7 +17,7 @@ export function Testimonials({
   const happyCustomers = settings?.happy_customers ?? "+10k";
 
   return (
-    <section className="relative py-24 md:py-32 overflow-hidden">
+    <section className="relative py-14 md:py-24 lg:py-32 overflow-hidden">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-2/3 bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
 
       <div className="container mx-auto max-w-7xl px-5">

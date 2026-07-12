@@ -6,7 +6,7 @@ import { STATIC_IMAGES } from "@/lib/content";
 
 export function QuoteBanner() {
   return (
-    <section className="relative py-24 md:py-32 overflow-hidden">
+    <section className="relative py-14 md:py-24 lg:py-32 overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0">
         <img
@@ -33,7 +33,7 @@ export function QuoteBanner() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 1 }}
-          className="font-display italic text-3xl md:text-5xl lg:text-6xl text-cream leading-[1.15]"
+          className="font-display italic text-2xl sm:text-3xl md:text-5xl lg:text-6xl text-cream leading-[1.15]"
         >
           “El fuego no se apaga.
           <br />

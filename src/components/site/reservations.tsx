@@ -86,7 +86,7 @@ export function Reservations({ settings }: { settings?: SettingMap }) {
   };
 
   return (
-    <section id="reservations" className="relative py-24 md:py-32 overflow-hidden">
+    <section id="reservations" className="relative py-14 md:py-24 lg:py-32 overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0">
         <img

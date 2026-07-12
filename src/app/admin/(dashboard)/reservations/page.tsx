@@ -233,7 +233,7 @@ export default function AdminReservations() {
 
       {/* Table */}
       <Card className="bg-card/40 border border-gold/15 rounded-sm">
-        <div className="p-2">
+        <div className="p-2 overflow-x-auto">
           {loading ? (
             <div className="space-y-2 p-4">
               {[0, 1, 2, 3, 4].map((i) => (
@@ -246,7 +246,7 @@ export default function AdminReservations() {
               No hay reservas que coincidan.
             </div>
           ) : (
-            <Table>
+            <Table className="min-w-[700px]">
               <TableHeader>
                 <TableRow className="border-gold/10 hover:bg-transparent">
                   <TableHead className="text-cream/60">Cliente</TableHead>
@@ -336,7 +336,7 @@ export default function AdminReservations() {
 
       {/* Detail dialog */}
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
-        <DialogContent className="bg-card border border-gold/25 text-cream max-w-lg">
+        <DialogContent className="bg-card border border-gold/25 text-cream sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-display text-2xl text-cream">
               Detalle de reserva
@@ -394,7 +394,7 @@ export default function AdminReservations() {
         open={!!confirmDelete}
         onOpenChange={(o) => !o && setConfirmDelete(null)}
       >
-        <DialogContent className="bg-card border border-red-500/30 text-cream max-w-sm">
+        <DialogContent className="bg-card border border-red-500/30 text-cream sm:max-w-sm">
           <DialogHeader>
             <DialogTitle className="font-display text-xl text-cream">
               Eliminar reserva

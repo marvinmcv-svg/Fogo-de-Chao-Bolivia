@@ -9,7 +9,7 @@ export function About({ settings }: { settings?: SettingMap }) {
   const heading =
     settings?.about_heading ?? "Del sur de Brasil al corazón de Bolivia";
   return (
-    <section id="about" className="relative py-24 md:py-36 overflow-hidden">
+    <section id="about" className="relative py-14 md:py-24 lg:py-36 overflow-hidden">
       {/* Soft ember glow */}
       <div className="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-ember/10 blur-[120px] pointer-events-none" />
       <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-gold/5 blur-[120px] pointer-events-none" />
@@ -24,36 +24,36 @@ export function About({ settings }: { settings?: SettingMap }) {
             transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
             className="relative"
           >
-            <div className="relative grid grid-cols-2 gap-4">
-              <div className="space-y-4">
+            <div className="relative grid grid-cols-2 gap-3 sm:gap-4">
+              <div className="space-y-3 sm:space-y-4">
                 <div className="overflow-hidden rounded-sm border border-gold/15">
                   <img
                     src={STATIC_IMAGES.about}
                     alt="Gaúcho tallando carne a la parrilla"
-                    className="w-full h-72 object-cover hover:scale-105 transition-transform duration-700"
+                    className="w-full h-44 sm:h-60 lg:h-72 object-cover hover:scale-105 transition-transform duration-700"
                   />
                 </div>
                 <div className="overflow-hidden rounded-sm border border-gold/15">
                   <img
                     src={STATIC_IMAGES.fire}
                     alt="Brasas vivas"
-                    className="w-full h-48 object-cover hover:scale-105 transition-transform duration-700"
+                    className="w-full h-32 sm:h-40 lg:h-48 object-cover hover:scale-105 transition-transform duration-700"
                   />
                 </div>
               </div>
-              <div className="space-y-4 pt-10">
+              <div className="space-y-3 sm:space-y-4 pt-0 sm:pt-6 lg:pt-10">
                 <div className="overflow-hidden rounded-sm border border-gold/15">
                   <img
                     src={STATIC_IMAGES.aboutSecondary}
                     alt="Servicio de churrasco"
-                    className="w-full h-48 object-cover hover:scale-105 transition-transform duration-700"
+                    className="w-full h-32 sm:h-40 lg:h-48 object-cover hover:scale-105 transition-transform duration-700"
                   />
                 </div>
                 <div className="overflow-hidden rounded-sm border border-gold/15">
                   <img
                     src={STATIC_IMAGES.texture}
                     alt="Carne a la parrilla"
-                    className="w-full h-72 object-cover hover:scale-105 transition-transform duration-700"
+                    className="w-full h-44 sm:h-60 lg:h-72 object-cover hover:scale-105 transition-transform duration-700"
                   />
                 </div>
               </div>
@@ -65,11 +65,11 @@ export function About({ settings }: { settings?: SettingMap }) {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ delay: 0.5, duration: 0.6 }}
-              className="absolute -bottom-6 left-1/2 -translate-x-1/2 lg:left-auto lg:right-0 lg:translate-x-1/3 bg-charcoal border border-gold/30 px-6 py-4 rounded-sm ember-glow text-center"
+              className="absolute -bottom-5 left-1/2 -translate-x-1/2 lg:left-auto lg:right-0 lg:translate-x-1/3 bg-charcoal border border-gold/30 px-4 py-3 sm:px-6 sm:py-4 rounded-sm ember-glow text-center"
             >
-              <Flame className="h-6 w-6 text-ember mx-auto mb-1 animate-flicker" strokeWidth={1.5} />
-              <p className="font-display text-2xl text-gold">100%</p>
-              <p className="text-[10px] tracking-[0.2em] uppercase text-cream/60">
+              <Flame className="h-5 w-5 sm:h-6 sm:w-6 text-ember mx-auto mb-1 animate-flicker" strokeWidth={1.5} />
+              <p className="font-display text-xl sm:text-2xl text-gold">100%</p>
+              <p className="text-[9px] sm:text-[10px] tracking-[0.2em] uppercase text-cream/60">
                 Fogo a la Brasas
               </p>
             </motion.div>
