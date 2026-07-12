@@ -3,6 +3,7 @@ import { Inter, Playfair_Display, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { PageLoader } from "@/components/site/page-loader";
+import { ChatWidget } from "@/components/site/chat-widget";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -65,6 +66,7 @@ export default function RootLayout({
       >
         <PageLoader />
         {children}
+        <ChatWidget />
         <Toaster />
       </body>
     </html>

@@ -426,3 +426,38 @@ Stage Summary:
 - All public site sections optimized for mobile: reduced padding, responsive image heights, smaller text/badges on mobile, no horizontal overflow.
 - Admin portal optimized for mobile: tables scroll horizontally, dialogs have proper edge padding, all grids stack to 1 column.
 - VERIFICATION COMPLETE. Both public site and admin portal are mobile-optimized.
+
+---
+Task ID: 27-28 (mobile hero copy fix + AI chatbot)
+Agent: main (Z.ai Code)
+Task: (1) Move hero copy below video on mobile so video is fully visible, (2) add AI customer service chatbot that answers questions and helps book tables.
+
+Work Log:
+- MOBILE HERO FIX: Completely restructured the mobile hero layout. Previously the video was a full-bleed background with copy overlaid (obscuring the video). Now on mobile (< lg):
+  • Video occupies its own block at top (h-[58vh]) with NO text covering it — just a minimal "Rodizio Brasileño" eyebrow tag floating at the top.
+  • Copy (headline, sub, description, CTAs, compact stats) sits BELOW the video on a solid charcoal background — fully readable, video fully visible.
+  • Desktop split-screen layout unchanged (copy left, framed video right).
+  • VLM confirmed: "video fully visible with no text covering it, copy below on solid black background, video content clear".
+
+- AI CHATBOT (Fogo assistant):
+  • Created src/app/api/chat/route.ts — backend API using z-ai-web-dev-sdk (LLM skill). Builds a detailed system prompt with LIVE restaurant data from the DB (hours, location, phone, pricing, rodizio experience, rules). Reuses a single SDK instance. Caps conversation history to last 12 messages, hard-caps each message to 2000 chars, validates input.
+  • System prompt persona: "Fogo" — warm, elegant, hospitable, Spanish (es-BO), concise, uses emojis moderately. Knows: location (Ventura Mall blvd next to Hard Rock), hours (lunch/dinner/bar/monday), 15+ cuts, Market Table, rodizio ritual (green/red token), approximate pricing, children policy. Job: answer questions + help book (collects party size/date/time, then directs to the reservation form or phone). Rules: never invent info, never give exact prices, redirect off-topic queries.
+  • Created src/components/site/chat-widget.tsx — premium floating chat widget:
+    - Floating gold-to-ember gradient button (bottom-right), appears after 2.1s with spring animation.
+    - Unread indicator: subtle pulse after 6s if unopened.
+    - Click opens a chat panel (full-width on mobile, 400px on desktop) with: header (Fogo avatar + flame + "online" status), message area (auto-scroll), typing indicator (bouncing dots), quick-prompt buttons (5 common questions, shown only at conversation start), input field + send button.
+    - Messages: user bubbles (gold, right-aligned), assistant bubbles (card bg, left-aligned with flame avatar).
+    - Error handling: graceful fallback message with phone number if API fails.
+  • Integrated ChatWidget into src/app/layout.tsx so it appears on ALL pages (public + admin).
+
+Verification:
+- Chat API tested via curl: "¿cuál es el horario?" → returned correct hours (almuerzo/cena/bar/lunes) with emoji formatting. ✓
+- Chat API tested: "Quiero reservar para 4 el sábado" → correctly asked for preferred time and directed to reservation form. ✓
+- Mobile hero: VLM confirmed video fully visible, copy below on solid bg. ✓
+- Chat button present on both mobile and desktop (verified via DOM eval). ✓
+- Chat panel opens with greeting "¡Hola! 🔥 Soy Fogo..." + 5 quick prompts + input field. ✓
+- Lint: 0 errors.
+
+Stage Summary:
+- Mobile hero fixed: video now has its own dedicated space at the top, copy moved below to solid charcoal — video is fully visible and unobstructed.
+- AI customer service chatbot "Fogo" live on all pages: floating button → chat panel → answers questions about hours/location/menu/pricing/rodizio + helps users book tables by directing them to the reservation form. Powered by z-ai-web-dev-sdk with live DB-driven restaurant context.

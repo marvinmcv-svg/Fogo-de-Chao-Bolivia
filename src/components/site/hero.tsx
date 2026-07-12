@@ -26,21 +26,111 @@ export function Hero({ settings }: { settings?: SettingMap }) {
   const firstPart = headlineParts.join(" ");
 
   return (
-    <section id="top" className="relative min-h-screen w-full overflow-hidden grain bg-charcoal">
-      {/* ─────────── MOBILE: full-bleed video background ─────────── */}
-      <div className="lg:hidden absolute inset-0">
-        <video
-          src={HERO_VIDEO}
-          poster={HERO_POSTER}
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="h-full w-full object-cover"
-        />
-        {/* Overlays for legibility — heavier at bottom where copy sits */}
-        <div className="absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/30 to-charcoal" />
-        <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/40 to-transparent" />
+    <section id="top" className="relative w-full overflow-hidden grain bg-charcoal lg:min-h-screen">
+      {/* ─────────── MOBILE: video on top (own space), copy below on solid bg ─────────── */}
+      <div className="lg:hidden relative">
+        {/* Video block — fills its own container, NO copy on top */}
+        <div className="relative w-full h-[58vh] min-h-[420px] overflow-hidden">
+          <video
+            src={HERO_VIDEO}
+            poster={HERO_POSTER}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="h-full w-full object-cover"
+          />
+          {/* Minimal top fade for navbar legibility only */}
+          <div className="absolute inset-0 bg-gradient-to-b from-charcoal/60 via-transparent to-charcoal/30 pointer-events-none" />
+          {/* Eyebrow tag floating at top */}
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="absolute top-20 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-charcoal/60 backdrop-blur-sm border border-gold/30 px-3 py-1.5 rounded-sm"
+          >
+            <Flame className="h-3.5 w-3.5 text-ember animate-flicker" strokeWidth={1.5} />
+            <span className="text-[9px] tracking-[0.35em] uppercase text-gold">Rodizio Brasileño</span>
+          </motion.div>
+        </div>
+
+        {/* Copy block — on solid charcoal, fully readable, video unobstructed above */}
+        <div className="relative px-5 pt-7 pb-10 text-center">
+          <motion.h1
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="font-display font-medium text-cream leading-[0.95] text-[clamp(2.5rem,13vw,4rem)] tracking-tight"
+          >
+            {firstPart}{" "}
+            <span className="text-gold-gradient italic">{lastWord}</span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.6 }}
+            className="mt-3 font-serif text-xl text-cream/85 italic"
+          >
+            {sub}
+          </motion.p>
+
+          <motion.p
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.75 }}
+            className="mt-4 text-cream/60 text-sm leading-relaxed max-w-md mx-auto"
+          >
+            {desc}
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.9 }}
+            className="mt-6 flex flex-col gap-3 max-w-xs mx-auto"
+          >
+            <Button
+              asChild
+              className="bg-gold text-charcoal hover:bg-gold/90 font-medium tracking-wide px-7 py-5 rounded-none border border-gold/40 glow-pulse text-sm w-full"
+            >
+              <a href="#reservations" className="flex items-center gap-2 justify-center">
+                <UtensilsCrossed className="h-4 w-4" />
+                Reservar Mesa
+              </a>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="border-gold/40 text-cream hover:bg-gold/10 hover:text-gold hover:border-gold font-medium tracking-wide px-7 py-5 rounded-none bg-transparent text-sm w-full"
+            >
+              <a href="#cuts">Explorar los Cortes</a>
+            </Button>
+          </motion.div>
+
+          {/* Compact stats row */}
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 1.05 }}
+            className="mt-8 grid grid-cols-3 gap-4 max-w-sm mx-auto"
+          >
+            <div className="flex flex-col">
+              <span className="font-display text-xl text-gold">
+                <Counter to={15} prefix="+" />
+              </span>
+              <span className="mt-0.5 text-[9px] tracking-[0.2em] uppercase text-cream/50">Cortes</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="font-display text-xl text-gold">150°</span>
+              <span className="mt-0.5 text-[9px] tracking-[0.2em] uppercase text-cream/50">Parrilla</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="font-display text-xl text-gold">100%</span>
+              <span className="mt-0.5 text-[9px] tracking-[0.2em] uppercase text-cream/50">Gaúcho</span>
+            </div>
+          </motion.div>
+        </div>
       </div>
 
       {/* ─────────── DESKTOP: ambient background + split layout ─────────── */}
@@ -71,10 +161,10 @@ export function Hero({ settings }: { settings?: SettingMap }) {
         <span className="h-16 w-px bg-gradient-to-t from-transparent to-gold/60" />
       </div>
 
-      {/* ─────────── Content ─────────── */}
+      {/* ─────────── Content (DESKTOP ONLY — mobile copy is in the block above) ─────────── */}
       <motion.div
         style={{ opacity }}
-        className="relative z-10 min-h-screen flex items-center px-5 sm:px-8 lg:px-20 pt-24 pb-20 lg:pt-20 lg:pb-16"
+        className="hidden lg:flex relative z-10 min-h-screen items-center px-20 pt-20 pb-16"
       >
         <div className="w-full max-w-7xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
           {/* LEFT: copy */}
