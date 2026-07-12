@@ -28,6 +28,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAdminResource } from "@/components/admin/use-admin-resource";
 import { ConfirmDeleteDialog } from "@/components/admin/confirm-delete-dialog";
 import { PageHeader, EmptyState } from "@/components/admin/page-bits";
+import { ImageUpload } from "@/components/admin/image-upload";
 import { cn } from "@/lib/utils";
 
 type Item = {
@@ -182,6 +183,7 @@ export default function AdminGallery() {
                     variant="ghost"
                     className="size-7 text-cream/70 hover:text-gold hover:bg-charcoal/80"
                     onClick={() => openEdit(it)}
+                    aria-label={`Editar imagen ${it.tag}`}
                   >
                     <Pencil className="size-3.5" />
                   </Button>
@@ -190,6 +192,7 @@ export default function AdminGallery() {
                     variant="ghost"
                     className="size-7 text-cream/70 hover:text-red-400 hover:bg-charcoal/80"
                     onClick={() => setDeleteTarget(it)}
+                    aria-label={`Eliminar imagen ${it.tag}`}
                   >
                     <Trash2 className="size-3.5" />
                   </Button>
@@ -213,21 +216,11 @@ export default function AdminGallery() {
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="src" className="text-cream/80 text-xs uppercase tracking-[0.2em]">
-                URL de imagen
-              </Label>
-              <Input
-                id="src"
+              <ImageUpload
                 value={form.src}
-                onChange={(e) => setForm({ ...form, src: e.target.value })}
-                className="bg-background/60 border-gold/25 text-cream"
-                placeholder="https://..."
+                onChange={(url) => setForm({ ...form, src: url })}
+                label="Imagen de galería"
               />
-              {form.src && (
-                <div className="mt-2 aspect-video overflow-hidden rounded border border-gold/15 bg-charcoal">
-                  <img src={form.src} alt="preview" className="size-full object-cover" />
-                </div>
-              )}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="tag" className="text-cream/80 text-xs uppercase tracking-[0.2em]">

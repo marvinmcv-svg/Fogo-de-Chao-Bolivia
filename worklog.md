@@ -217,3 +217,152 @@ Stage Summary:
 - 36 new Instagram-style images integrated across gallery + instagram feed.
 - ADMIN PORTAL fully functional at /admin/login (password: fogo2025): dashboard, reservations management (with CSV export + status workflow), and full CRUD for cuts, gallery, testimonials, pricing, videos, and site settings. All admin edits reflect on the public site within 60s (revalidate).
 - VERIFICATION COMPLETE. Both public site and admin portal are interactive and production-ready.
+
+---
+Task ID: 5
+Agent: general-purpose (admin audit)
+Task: World-class line-by-line audit of the admin portal
+
+Work Log:
+- Read worklog.md to understand project context (admin portal built in Task 6-7 by full-stack-developer subagent).
+- Read every admin file line-by-line: src/lib/admin-auth.ts, src/app/admin/login/{layout,page}.tsx, src/app/admin/(dashboard)/layout.tsx, src/app/admin/(dashboard)/{page,reservations,cuts,gallery,testimonials,pricing,videos,settings}/page.tsx, all 13 admin API routes under src/app/api/admin/, and the 4 shared admin components (admin-shell, use-admin-resource, confirm-delete-dialog, page-bits).
+- Tested live with curl against every admin endpoint (auth + check + 7 collections + 6 [id] sub-routes), both authenticated and unauthenticated.
+- Tested auth bypass attack: setting `fogo_admin=anything` cookie manually → confirmed full admin access without password (CRITICAL).
+- Tested settings GET → confirmed `admin_password: 'fogo2025'` returned in plaintext (CRITICAL).
+- Tested with agent-browser: wrong password toast, correct password redirect to /admin, dashboard renders stat cards + recent reservations, cuts page renders with aria-labels, create-cut flow persists to DB.
+- Applied fixes (see "Fixes Applied" below).
+- Re-ran all curl tests after fixes: forged cookie now 401, all unauth requests 401, settings GET no longer exposes admin_password, PATCH/DELETE on nonexistent ids returns 404 instead of 500.
+- Ran `bun run lint` → 0 errors (1 pre-existing warning in prisma/seed.ts which is outside audit scope).
+
+Audit Findings:
+
+CRITICAL:
+- C1. src/lib/admin-auth.ts (original lines 21-33, 39-47): `isAdminLoggedIn()` and `requireAdmin()` only checked for cookie *presence*, not its value. Anyone could set `fogo_admin=anything` in their browser devtools and gain full admin access. Verified via curl: `curl -b "fogo_admin=hacked" /api/admin/cuts` returned 200 with all data.
+- C2. src/app/api/admin/settings/route.ts (original lines 5-13): GET returned ALL SiteSetting rows including `admin_password` in plaintext. Verified via curl: response contained `"admin_password": "fogo2025"`.
+- C3. src/app/api/admin/auth/route.ts (original line 24): cookie value was set to the constant `"1"` — guessable, trivially forgeable, and never verified against the password.
+
+HIGH:
+- H1. All admin [id] route handlers (cuts, gallery, testimonials, pricing, videos, reservations): Prisma `update`/`delete` operations had no try/catch. A PATCH/DELETE on a non-existent id threw Prisma P2025 → unhandled 500 with stack trace. Verified: authenticated PATCH /api/admin/cuts/nonexistent → 500.
+- H2. src/lib/admin-auth.ts (original line 57): password comparison used plain `===` (timing-attack vulnerable).
+- H3. src/app/api/admin/settings/route.ts (original PUT): no allowlist on keys — any key sent in the PUT body was upserted into SiteSetting (e.g. attacker could inject `evil_key`).
+- H4. All admin POST/PATCH handlers: no input length limits. Client could submit multi-MB strings (DoS risk). No `Number.isFinite` check on numeric inputs (NaN → Prisma error).
+
+MEDIUM:
+- M1. src/app/api/admin/auth/route.ts: cookie missing `secure` flag (would be sent over HTTP in production).
+- M2. Icon-only edit/delete buttons on cuts, gallery, testimonials, pricing, videos pages had no `aria-label` — screen readers could not identify them.
+- M3. src/app/admin/(dashboard)/settings/page.tsx line 221: `admin_password` input was `type="text"` — visible plaintext (also depended on GET leak, but masking is best practice).
+- M4. src/components/admin/use-admin-resource.ts create/update/remove return only `boolean`, swallowing server error messages — toasts just say "Error al guardar".
+- M5. src/app/api/admin/reservations/route.ts (original): no validation that `?status=` query param was a valid status — any string passed to Prisma (worked because no rows matched, but unhygienic).
+
+LOW:
+- L1. src/components/admin/use-admin-resource.ts: `update` spreads `{...it, ...data.data}` — works because API returns full record, but mixes local stale fields with server response.
+- L2. No CSRF token protection — `sameSite=lax` mitigates most CSRF for these methods, but a defense-in-depth token would be safer.
+- L3. src/app/admin/login/page.tsx line 44: `router.push("/admin")` followed by `router.refresh()` — redundant but harmless.
+- L4. No rate limiting on /api/admin/auth POST — brute-force protection absent (mitigated only by SQLite + simple password).
+- L5. AdminShell mobile logout button calls `setMobileOpen(false)` then `handleLogout()` — ordering OK but if logout fails the sheet is already closed.
+- L6. src/app/admin/(dashboard)/page.tsx (dashboard): `loading` state shows skeleton but stat cards also show "—" fallback — minor inconsistency.
+- L7. Settings page `admin_password` field still uses `settings["admin_password"]` as the source of truth — after fix, GET never returns this key, so the input is always empty on load (which is the intended UX: "leave empty to keep current"). Works correctly but worth noting.
+
+Fixes Applied:
+
+CRITICAL fixes:
+- src/lib/admin-auth.ts: rewrote completely.
+  - Added `deriveCookieValue(password)` using `crypto.createHash('sha256')`.
+  - `isAdminLoggedIn(req)` now extracts cookie value, computes expected hash from stored password, and compares with `crypto.timingSafeEqual` (constant-time).
+  - `requireAdmin()` does the same via next/headers cookies().
+  - `validateAdminPassword()` now uses constant-time comparison.
+- src/app/api/admin/auth/route.ts: POST now sets cookie value to `deriveCookieValue(password)` instead of `"1"`. Added `secure: process.env.NODE_ENV === "production"` to cookie options. Centralized cookie options in a helper used by both POST and DELETE.
+- src/app/api/admin/settings/route.ts: GET now skips keys in a `REDACTED_KEYS` set (currently `admin_password`). PUT now filters incoming keys against an `ALLOWED_KEYS` allowlist (23 known setting keys + admin_password). Added try/catch around Prisma upsert loop. Added Array.isArray check on body.
+
+HIGH fixes:
+- Created src/lib/admin-errors.ts with `handleRouteError(err, context)` that maps Prisma P2025 → 404, other Prisma errors → 500 with log, unexpected errors → 500 with log.
+- Wrapped every Prisma operation in all 12 admin [id] route handlers and 6 collection route handlers with try/catch + handleRouteError. Files updated:
+  - src/app/api/admin/cuts/route.ts, src/app/api/admin/cuts/[id]/route.ts
+  - src/app/api/admin/gallery/route.ts, src/app/api/admin/gallery/[id]/route.ts
+  - src/app/api/admin/testimonials/route.ts, src/app/api/admin/testimonials/[id]/route.ts
+  - src/app/api/admin/pricing/route.ts, src/app/api/admin/pricing/[id]/route.ts
+  - src/app/api/admin/videos/route.ts, src/app/api/admin/videos/[id]/route.ts
+  - src/app/api/admin/reservations/route.ts, src/app/api/admin/reservations/[id]/route.ts
+- Added input length limits (slice) to all string fields (name 200, desc 2000, img/src 2048, etc.).
+- Added `Number.isFinite` checks on numeric fields (order, rating) before passing to Prisma.
+- Added `rating` range clamping (1-5) on testimonials create/update.
+- Added `span` allowlist (normal|tall|wide) on gallery create/update.
+- Added explicit JSON parse error handling (returns 400 "JSON inválido" instead of falling through to "Faltan campos obligatorios").
+- Added `Array.isArray(body)` guard on settings PUT.
+- reservations GET now validates `?status=` against `pending|confirmed|cancelled` allowlist before passing to Prisma.
+- pricing features: extracted `normalizeFeatures()` helper used by both POST and PATCH (DRY). Filters non-string elements when input is array, slices each to 300 chars.
+
+MEDIUM fixes:
+- src/app/admin/(dashboard)/settings/page.tsx line 221: changed `type="text"` to `type="password"`, added `autoComplete="new-password"`, updated placeholder to "Déjala vacía para mantener la actual".
+- Added `aria-label` to all icon-only edit/delete buttons on:
+  - src/app/admin/(dashboard)/cuts/page.tsx (2 buttons × 1 location)
+  - src/app/admin/(dashboard)/gallery/page.tsx (2 buttons × 1 location)
+  - src/app/admin/(dashboard)/testimonials/page.tsx (2 buttons × 1 location)
+  - src/app/admin/(dashboard)/pricing/page.tsx (2 buttons × 1 location)
+  - src/app/admin/(dashboard)/videos/page.tsx (2 buttons × 1 location)
+
+LOW findings: documented above, not fixed (out of scope for "quick" fixes).
+
+Verification (post-fix curl + browser tests):
+- All admin endpoints (cuts, gallery, testimonials, pricing, videos, settings, reservations, check, auth) return 401 when unauthenticated.
+- Forged cookie `fogo_admin=hacked` → 401 on every endpoint (was 200 before fix).
+- Forged cookie `fogo_admin=1` (old value) → 401 on every endpoint.
+- Valid cookie (sha256 of "fogo2025") → 200 on every endpoint.
+- Settings GET response no longer contains `admin_password` key (verified: 22 keys returned, `admin_password` absent).
+- Settings PUT with non-allowlisted key (`evil_key`) → 200 but key not persisted (verified: evil_key absent from subsequent GET).
+- PATCH/DELETE on non-existent ids → 404 with `{"error":"No encontrado"}` (was 500 before fix).
+- POST cuts with missing required fields → 400 "Faltan campos obligatorios".
+- POST cuts with invalid JSON → 400 (no longer falls through to "Faltan campos").
+- POST cuts with `order: "not a number"` → 200 with order defaulted to 0.
+- POST cuts with 500-char name → 200 with name truncated to 200 chars.
+- Pricing features roundtrip: POST with `["Feature 1","Feature 2","Feature with, comma"]` → stored as JSON string → GET returns valid JSON array with comma-containing element intact. PATCH with multiline string → correctly split + filtered + JSON-encoded.
+- Reservations PATCH invalid status → 400 "Estado inválido". Valid status → 200. GET with `?status=pending` returns only pending. GET with `?status=evil` ignored (returns all).
+- Login flow via agent-browser: wrong password → "Acceso denegado, Contraseña incorrecta" toast; correct password → redirect to /admin; dashboard renders stat cards + recent reservations + quick links; cuts page lists 6 seeded cuts with proper aria-labels on edit/delete buttons; "Nuevo corte" dialog → form submit → "Corte creado" toast → cut appears in list and in API response.
+- Cookie attributes verified: `HttpOnly; SameSite=lax; Max-Age=604800; Path=/` (Secure auto-added in production).
+- bun run lint → 0 errors, 1 pre-existing warning in prisma/seed.ts (outside audit scope).
+- Dev log during testing: no errors, no unhandled exceptions, all routes returning expected HTTP codes.
+
+Stage Summary:
+- 2 CRITICAL security vulnerabilities fixed: authentication bypass via forged cookie, and admin_password leak via settings GET.
+- 4 HIGH issues fixed: missing try/catch on all Prisma operations (now 404 on missing records instead of 500), timing-attack-resistant password comparison, settings PUT key allowlist, input length/type validation across all admin routes.
+- 2 MEDIUM issues fixed: secure cookie flag in production, password input masking, aria-labels on all icon-only buttons (10 buttons across 5 pages).
+- Created new helper file src/lib/admin-errors.ts for unified Prisma error handling.
+- All 16 admin API routes audited and hardened.
+- All 8 admin pages audited; 5 pages updated for accessibility (aria-labels) and 1 page updated for security (password input masking).
+- Lint clean (0 errors). Dev server running stably with no errors in log.
+- Public site behavior unchanged (no modifications to src/app/page.tsx, src/app/layout.tsx, src/components/site/*, or prisma/schema.prisma).
+- Remaining LOW-severity issues (rate limiting on auth, CSRF token defense-in-depth, useAdminResource error message surfacing) documented but not fixed — recommend addressing in a future hardening pass.
+
+---
+Task ID: 19-22 (logo, map, Instagram handling, image upload)
+Agent: main (Z.ai Code) + general-purpose subagent (admin audit, Task 5)
+Task: (1) Instagram images, (2) admin audit, (3) official logo, (4) correct Ventura Mall map.
+
+Work Log:
+- Instagram access: attempted direct scrape (login-gated), picuki.com (profile not found), imginn.com (Cloudflare blocked). CONFIRMED: Instagram strictly requires authentication — cannot download fogodechao.bo photos without login credentials. This is a hard platform limitation.
+- SOLUTION: Built an image UPLOAD feature in the admin portal so the user can upload their actual Instagram photos directly.
+  • Created src/app/api/admin/upload/route.ts — file upload endpoint (auth-gated, 8MB max, JPG/PNG/WEBP/GIF, saves to public/uploads/).
+  • Created src/components/admin/image-upload.tsx — reusable component with URL/Upload toggle, live preview, remove button, Instagram-paste hint.
+  • Integrated ImageUpload into cuts, gallery, and videos admin pages (replacing plain URL inputs).
+- Logo: Downloaded official Fogo de Chão logo from Wikimedia Commons (960×194 PNG, public domain). Created white + gold variants via PIL. Saved to public/brand/fogo-logo-{white,gold}.png.
+  • Replaced flame-icon logos with official logo in: navbar, footer, page-loader, admin-shell (sidebar + mobile topbar), admin login page.
+  • Removed unused Flame imports.
+- Location/Map: Searched and confirmed Fogo de Chão is at Boulevard Gastronómico, Centro Comercial Ventura Mall, Av. 4to Anillo esq. Av. San Martín (next to Hard Rock Cafe). Updated DB SiteSetting address + added new map_query setting. Updated Location component to use map_query (searches "Fogo de Chão Santa Cruz Ventura Mall" so Google drops the pin on the actual restaurant). Added map_query field to admin settings page.
+- Admin audit (delegated to general-purpose subagent, Task 5): Found & fixed 2 CRITICAL (auth bypass via forged cookie, admin_password leaked in settings GET), 4 HIGH (no try/catch on Prisma, timing-attack password compare, no settings key allowlist, no input validation), 3 MEDIUM (missing secure flag, missing aria-labels, password field type). Verified all 16 admin routes return 401 unauth, password redacted, lint clean.
+
+Verification (Agent Browser + VLM):
+- Navbar: official Fogo de Chão logo image (white text) + "Bolivia · Rodizio" subtitle. ✓
+- Footer: official logo present (verified via DOM: /brand/fogo-logo-white.png). ✓
+- Page loader: official logo with spinning gold rings. ✓
+- Admin login: official logo above "Panel Administrativo". ✓
+- Admin shell sidebar + mobile topbar: official logo + "Admin · Bolivia". ✓
+- Google Map: pin labeled "Fogo de Chão" at "Ventura Mall", address shows "Boulevard Gastronómico, Centro Comercial Ventura Mall". ✓
+- Admin image upload: URL/Upload toggle works, "Elegir archivo" button appears, upload API verified end-to-end (curl POST → file saved to public/uploads → served at /uploads/...). Unauth upload returns 401. ✓
+- Admin security: forged cookie (fogo_admin=hacked) → 401 on all routes. admin_password NOT in settings GET (22 keys, password absent). ✓
+- Console: clean (no errors, no reference errors). Lint: 0 errors.
+
+Stage Summary:
+- Instagram limitation: cannot scrape (login-gated). Provided admin image-upload feature as the real solution — user can now upload their actual Instagram photos into cuts/gallery/videos via /admin.
+- Official Fogo de Chão logo from Wikimedia Commons now used across the entire site (navbar, footer, loader, admin).
+- Google Map now pins the actual Fogo de Chão restaurant at Ventura Mall Boulevard Gastronómico (next to Hard Rock).
+- Admin portal audited line-by-line: 9 security/robustness issues fixed (2 critical, 4 high, 3 medium). All 16 API routes verified secure.

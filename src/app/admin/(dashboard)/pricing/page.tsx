@@ -209,6 +209,7 @@ export default function AdminPricing() {
                         variant="ghost"
                         className="size-8 text-cream/60 hover:text-gold"
                         onClick={() => openEdit(t)}
+                        aria-label={`Editar plan ${t.name}`}
                       >
                         <Pencil className="size-4" />
                       </Button>
@@ -217,6 +218,7 @@ export default function AdminPricing() {
                         variant="ghost"
                         className="size-8 text-cream/60 hover:text-red-400"
                         onClick={() => setDeleteTarget(t)}
+                        aria-label={`Eliminar plan ${t.name}`}
                       >
                         <Trash2 className="size-4" />
                       </Button>

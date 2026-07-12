@@ -176,6 +176,7 @@ export default function AdminTestimonials() {
                         variant="ghost"
                         className="size-8 text-cream/60 hover:text-gold"
                         onClick={() => openEdit(t)}
+                        aria-label={`Editar testimonio de ${t.name}`}
                       >
                         <Pencil className="size-4" />
                       </Button>
@@ -184,6 +185,7 @@ export default function AdminTestimonials() {
                         variant="ghost"
                         className="size-8 text-cream/60 hover:text-red-400"
                         onClick={() => setDeleteTarget(t)}
+                        aria-label={`Eliminar testimonio de ${t.name}`}
                       >
                         <Trash2 className="size-4" />
                       </Button>

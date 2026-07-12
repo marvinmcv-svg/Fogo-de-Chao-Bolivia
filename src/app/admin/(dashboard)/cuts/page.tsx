@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAdminResource } from "@/components/admin/use-admin-resource";
 import { ConfirmDeleteDialog } from "@/components/admin/confirm-delete-dialog";
 import { PageHeader, EmptyState } from "@/components/admin/page-bits";
+import { ImageUpload } from "@/components/admin/image-upload";
 
 type Cut = {
   id: string;
@@ -192,6 +193,7 @@ export default function AdminCuts() {
                         variant="ghost"
                         className="size-8 text-cream/60 hover:text-gold"
                         onClick={() => openEdit(c)}
+                        aria-label={`Editar ${c.name}`}
                       >
                         <Pencil className="size-4" />
                       </Button>
@@ -200,6 +202,7 @@ export default function AdminCuts() {
                         variant="ghost"
                         className="size-8 text-cream/60 hover:text-red-400"
                         onClick={() => setDeleteTarget(c)}
+                        aria-label={`Eliminar ${c.name}`}
                       >
                         <Trash2 className="size-4" />
                       </Button>
@@ -252,21 +255,11 @@ export default function AdminCuts() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="img" className="text-cream/80 text-xs uppercase tracking-[0.2em]">
-                URL de imagen
-              </Label>
-              <Input
-                id="img"
+              <ImageUpload
                 value={form.img}
-                onChange={(e) => setForm({ ...form, img: e.target.value })}
-                className="bg-background/60 border-gold/25 text-cream"
-                placeholder="https://..."
+                onChange={(url) => setForm({ ...form, img: url })}
+                label="Imagen del corte"
               />
-              {form.img && (
-                <div className="mt-2 aspect-[4/3] overflow-hidden rounded border border-gold/15 bg-charcoal">
-                  <img src={form.img} alt="preview" className="size-full object-cover" />
-                </div>
-              )}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="desc" className="text-cream/80 text-xs uppercase tracking-[0.2em]">

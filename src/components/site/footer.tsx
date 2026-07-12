@@ -21,18 +21,20 @@ export function Footer({ settings }: { settings?: SettingMap }) {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="lg:col-span-2">
-            <div className="flex items-center gap-2.5 mb-5">
-              <span className="relative">
-                <Flame className="h-8 w-8 text-gold animate-flicker" strokeWidth={1.5} />
+            <div className="flex items-center gap-3 mb-5">
+              <img
+                src="/brand/fogo-logo-white.png"
+                alt="Fogo de Chão"
+                className="h-9 w-auto drop-shadow-[0_0_12px_rgba(212,175,111,0.25)]"
+              />
+              <span className="flex flex-col leading-none border-l border-gold/25 pl-3">
+                <span className="font-sans text-[10px] tracking-[0.3em] uppercase text-gold/80">
+                  Bolivia
+                </span>
+                <span className="font-sans text-[9px] tracking-[0.2em] uppercase text-cream/50 mt-0.5">
+                  Rodizio
+                </span>
               </span>
-              <div className="flex flex-col leading-none">
-                <span className="font-display text-2xl tracking-wide text-cream">
-                  {name}
-                </span>
-                <span className="font-sans text-[10px] tracking-[0.3em] uppercase text-gold/80 mt-0.5">
-                  Bolivia · Rodizio
-                </span>
-              </div>
             </div>
             <p className="text-cream/55 text-sm leading-relaxed max-w-md mb-6">
               La auténtica tradición del churrasco gaúcho traída al corazón de Santa

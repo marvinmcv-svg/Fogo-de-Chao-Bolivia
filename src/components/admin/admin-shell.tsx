@@ -16,7 +16,6 @@ import {
   ExternalLink,
   LogOut,
   Menu,
-  Flame,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -96,17 +95,19 @@ function NavLinks({
 function Brand() {
   return (
     <Link href="/admin" className="flex items-center gap-2.5 px-6 py-5">
-      <div className="relative flex size-9 items-center justify-center rounded-md bg-gradient-to-br from-gold to-ember">
-        <Flame className="size-5 text-charcoal" />
-      </div>
-      <div className="flex flex-col leading-none">
-        <span className="font-display text-base font-semibold tracking-wide text-cream">
-          Fogo de Chão
-        </span>
+      <img
+        src="/brand/fogo-logo-white.png"
+        alt="Fogo de Chão"
+        className="h-8 w-auto"
+      />
+      <span className="flex flex-col leading-none border-l border-gold/25 pl-2.5">
         <span className="text-[10px] uppercase tracking-[0.25em] text-gold/70">
-          Admin · Bolivia
+          Admin
         </span>
-      </div>
+        <span className="text-[9px] uppercase tracking-[0.2em] text-cream/50 mt-0.5">
+          Bolivia
+        </span>
+      </span>
     </Link>
   );
 }
@@ -165,11 +166,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         {/* Top bar (mobile) */}
         <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-gold/15 bg-charcoal/80 backdrop-blur px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-md bg-gradient-to-br from-gold to-ember">
-              <Flame className="size-4 text-charcoal" />
-            </div>
-            <span className="font-display text-sm font-semibold tracking-wide text-cream">
-              Fogo · Admin
+            <img
+              src="/brand/fogo-logo-white.png"
+              alt="Fogo de Chão"
+              className="h-7 w-auto"
+            />
+            <span className="text-[10px] uppercase tracking-[0.25em] text-gold/70 border-l border-gold/25 pl-2.5">
+              Admin
             </span>
           </div>
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>

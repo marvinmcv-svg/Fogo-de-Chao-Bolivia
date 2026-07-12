@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAdminResource } from "@/components/admin/use-admin-resource";
 import { ConfirmDeleteDialog } from "@/components/admin/confirm-delete-dialog";
 import { PageHeader, EmptyState } from "@/components/admin/page-bits";
+import { ImageUpload } from "@/components/admin/image-upload";
 
 type VideoItem = {
   id: string;
@@ -187,6 +188,7 @@ export default function AdminVideos() {
                         variant="ghost"
                         className="size-8 text-cream/60 hover:text-gold"
                         onClick={() => openEdit(v)}
+                        aria-label={`Editar video ${v.title}`}
                       >
                         <Pencil className="size-4" />
                       </Button>
@@ -195,6 +197,7 @@ export default function AdminVideos() {
                         variant="ghost"
                         className="size-8 text-cream/60 hover:text-red-400"
                         onClick={() => setDeleteTarget(v)}
+                        aria-label={`Eliminar video ${v.title}`}
                       >
                         <Trash2 className="size-4" />
                       </Button>
@@ -250,21 +253,11 @@ export default function AdminVideos() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="poster" className="text-cream/80 text-xs uppercase tracking-[0.2em]">
-                URL del poster (miniatura)
-              </Label>
-              <Input
-                id="poster"
+              <ImageUpload
                 value={form.poster}
-                onChange={(e) => setForm({ ...form, poster: e.target.value })}
-                className="bg-background/60 border-gold/25 text-cream"
-                placeholder="https://…"
+                onChange={(url) => setForm({ ...form, poster: url })}
+                label="Poster (miniatura del video)"
               />
-              {form.poster && (
-                <div className="mt-2 aspect-video overflow-hidden rounded border border-gold/15 bg-charcoal">
-                  <img src={form.poster} alt="preview" className="size-full object-cover" />
-                </div>
-              )}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="desc" className="text-cream/80 text-xs uppercase tracking-[0.2em]">

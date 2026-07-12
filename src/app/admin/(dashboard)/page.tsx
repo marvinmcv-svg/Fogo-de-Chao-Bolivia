@@ -12,7 +12,7 @@ import {
   Images,
   Quote,
   ArrowUpRight,
-  Flame,
+  Video,
   Clock,
   Users,
   TrendingUp,
@@ -179,7 +179,7 @@ export default function AdminDashboard() {
     { href: "/admin/gallery", label: "Galería", icon: Images },
     { href: "/admin/testimonials", label: "Testimonios", icon: Quote },
     { href: "/admin/pricing", label: "Precios", icon: TrendingUp },
-    { href: "/admin/videos", label: "Videos", icon: Flame },
+    { href: "/admin/videos", label: "Videos", icon: Video },
     { href: "/admin/settings", label: "Ajustes", icon: Users },
   ];
 

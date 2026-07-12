@@ -30,7 +30,11 @@ export function PageLoader() {
               {/* Spinning ring */}
               <div className="absolute -inset-6 rounded-full border border-gold/20 animate-spin-slow" />
               <div className="absolute -inset-10 rounded-full border border-gold/10 animate-spin-slow" style={{ animationDirection: "reverse", animationDuration: "40s" }} />
-              <Flame className="h-14 w-14 text-gold animate-flicker relative z-10" strokeWidth={1.2} />
+              <img
+                src="/brand/fogo-logo-white.png"
+                alt="Fogo de Chão"
+                className="h-12 md:h-14 w-auto relative z-10 drop-shadow-[0_0_20px_rgba(212,175,111,0.4)]"
+              />
             </div>
 
             <motion.div
@@ -39,7 +43,6 @@ export function PageLoader() {
               transition={{ delay: 0.4, duration: 0.6 }}
               className="mt-8 text-center"
             >
-              <p className="font-display text-2xl tracking-wide text-cream">Fogo de Chão</p>
               <p className="text-[10px] tracking-[0.4em] uppercase text-gold/70 mt-1.5">
                 Encendiendo el fuego
               </p>

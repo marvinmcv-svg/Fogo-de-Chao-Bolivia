@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { isAdminLoggedIn } from "@/lib/admin-auth";
+import { handleRouteError } from "@/lib/admin-errors";
 
 export async function PATCH(
   req: NextRequest,
@@ -10,20 +11,33 @@ export async function PATCH(
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
-  const body = await req.json().catch(() => null);
-  if (!body) {
+  let body: unknown;
+  try {
+    body = await req.json().catch(() => null);
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "JSON inválido" },
+      { status: 400 }
+    );
+  }
+  if (!body || typeof body !== "object") {
     return NextResponse.json({ ok: false, error: "Sin datos" }, { status: 400 });
   }
+  const b = body as Record<string, unknown>;
   const data: Record<string, unknown> = {};
-  if (typeof body.name === "string") data.name = body.name;
-  if (typeof body.origin === "string") data.origin = body.origin;
-  if (typeof body.desc === "string") data.desc = body.desc;
-  if (typeof body.img === "string") data.img = body.img;
-  if (typeof body.order === "number") data.order = body.order;
-  if (typeof body.visible === "boolean") data.visible = body.visible;
+  if (typeof b.name === "string") data.name = b.name.slice(0, 200);
+  if (typeof b.origin === "string") data.origin = b.origin.slice(0, 200);
+  if (typeof b.desc === "string") data.desc = b.desc.slice(0, 2000);
+  if (typeof b.img === "string") data.img = b.img.slice(0, 2048);
+  if (typeof b.order === "number" && Number.isFinite(b.order)) data.order = b.order;
+  if (typeof b.visible === "boolean") data.visible = b.visible;
 
-  const updated = await db.meatCut.update({ where: { id }, data });
-  return NextResponse.json({ ok: true, data: updated });
+  try {
+    const updated = await db.meatCut.update({ where: { id }, data });
+    return NextResponse.json({ ok: true, data: updated });
+  } catch (err) {
+    return handleRouteError(err, "admin/cuts/[id]");
+  }
 }
 
 export async function DELETE(
@@ -34,6 +48,10 @@ export async function DELETE(
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
-  await db.meatCut.delete({ where: { id } });
-  return NextResponse.json({ ok: true });
+  try {
+    await db.meatCut.delete({ where: { id } });
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    return handleRouteError(err, "admin/cuts/[id]");
+  }
 }

@@ -30,6 +30,7 @@ const GROUPS: GroupDef[] = [
       { key: "city", label: "Ciudad" },
       { key: "country", label: "País" },
       { key: "address", label: "Dirección" },
+      { key: "map_query", label: "Búsqueda en Google Maps (punto exacto)" },
     ],
   },
   {
@@ -218,10 +219,11 @@ export default function AdminSettings() {
               </Label>
               <Input
                 id="admin_password"
-                type="text"
+                type="password"
                 value={settings["admin_password"] ?? ""}
                 onChange={(e) => update("admin_password", e.target.value)}
-                placeholder="••••••••"
+                placeholder="Déjala vacía para mantener la actual"
+                autoComplete="new-password"
                 className="bg-background/60 border-ember/30 text-cream"
               />
             </div>

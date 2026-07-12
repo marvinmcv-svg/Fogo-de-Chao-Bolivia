@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Flame, Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -71,14 +71,15 @@ export default function AdminLoginPage() {
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.15, duration: 0.5 }}
-              className="relative flex size-16 items-center justify-center rounded-md bg-gradient-to-br from-gold via-gold to-ember ember-glow"
+              className="flex items-center justify-center"
             >
-              <Flame className="size-8 text-charcoal" />
+              <img
+                src="/brand/fogo-logo-white.png"
+                alt="Fogo de Chão"
+                className="h-14 w-auto ember-glow"
+              />
             </motion.div>
-            <h1 className="mt-5 font-display text-3xl font-semibold text-cream tracking-wide">
-              Fogo de Chão
-            </h1>
-            <p className="mt-1 text-[11px] uppercase tracking-[0.35em] text-gold/70">
+            <p className="mt-4 text-[11px] uppercase tracking-[0.35em] text-gold/70">
               Panel Administrativo
             </p>
           </div>

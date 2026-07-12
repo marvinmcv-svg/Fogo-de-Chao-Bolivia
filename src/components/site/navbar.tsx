@@ -41,21 +41,20 @@ export function Navbar({ settings }: { settings?: SettingMap }) {
       >
         <nav className="container mx-auto max-w-7xl px-5 flex items-center justify-between">
           {/* Logo */}
-          <a href="#top" className="flex items-center gap-2.5 group">
-            <span className="relative">
-              <Flame className="h-7 w-7 text-gold transition-transform group-hover:scale-110" strokeWidth={1.5} />
-              <span className="absolute inset-0 blur-md text-ember opacity-60">
-                <Flame className="h-7 w-7" strokeWidth={1.5} />
-              </span>
-            </span>
-            <div className="flex flex-col leading-none">
-              <span className="font-display text-xl tracking-wide text-cream">
-                Fogo de Chão
-              </span>
-              <span className="font-sans text-[10px] tracking-[0.3em] uppercase text-gold/80 mt-0.5">
+          <a href="#top" className="flex items-center gap-3 group">
+            <img
+              src="/brand/fogo-logo-white.png"
+              alt="Fogo de Chão"
+              className="h-8 md:h-9 w-auto transition-transform group-hover:scale-105 drop-shadow-[0_0_12px_rgba(212,175,111,0.3)]"
+            />
+            <span className="hidden sm:flex flex-col leading-none border-l border-gold/25 pl-3">
+              <span className="font-sans text-[10px] tracking-[0.3em] uppercase text-gold/80">
                 Bolivia
               </span>
-            </div>
+              <span className="font-sans text-[9px] tracking-[0.2em] uppercase text-cream/50 mt-0.5">
+                Rodizio
+              </span>
+            </span>
           </a>
 
           {/* Desktop nav */}

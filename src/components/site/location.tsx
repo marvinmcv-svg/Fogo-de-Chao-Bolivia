@@ -18,7 +18,8 @@ export function Location({ settings }: { settings?: SettingMap }) {
     { label: "Lunes", time: settings?.hours_monday ?? "Cerrado" },
   ];
 
-  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
+  const mapQuery = settings?.map_query ?? "Fogo de Chão Santa Cruz de la Sierra Ventura Mall Boulevard Gastronómico";
+  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
 
   return (
     <section id="visit" className="relative py-24 md:py-32 bg-card/30">
