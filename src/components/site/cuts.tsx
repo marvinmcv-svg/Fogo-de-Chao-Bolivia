@@ -1,10 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { MEAT_CUTS } from "@/lib/site-data";
 import { Flame } from "lucide-react";
+import type { MeatCut } from "@prisma/client";
 
-export function Cuts() {
+export function Cuts({ cuts }: { cuts: MeatCut[] }) {
   return (
     <section id="cuts" className="relative py-24 md:py-32 overflow-hidden">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-ember/5 blur-[140px] pointer-events-none" />
@@ -51,41 +51,59 @@ export function Cuts() {
 
         {/* Cuts grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {MEAT_CUTS.map((cut, i) => (
+          {cuts.map((cut, i) => (
             <motion.article
-              key={cut.name}
-              initial={{ opacity: 0, y: 40 }}
+              key={cut.id}
+              initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.7, delay: (i % 3) * 0.1 }}
-              className="group relative overflow-hidden rounded-sm border border-gold/15 bg-card/40 hover:border-gold/40 transition-all duration-500"
+              transition={{ duration: 0.7, delay: (i % 3) * 0.1, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -8 }}
+              className="group relative overflow-hidden rounded-sm border border-gold/15 bg-card/40 hover:border-gold/40 transition-colors duration-500"
             >
-              {/* Image */}
+              {/* Image with reveal-on-load clip */}
               <div className="relative h-64 overflow-hidden">
-                <img
+                <motion.img
                   src={cut.img}
                   alt={cut.name}
+                  initial={{ scale: 1.15 }}
+                  whileInView={{ scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
                   className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/40 to-transparent" />
                 {/* Origin tag */}
-                <span className="absolute top-4 left-4 text-[10px] tracking-[0.25em] uppercase text-gold bg-charcoal/70 backdrop-blur-sm px-3 py-1 border border-gold/30">
+                <motion.span
+                  initial={{ opacity: 0, x: -10 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.3 + i * 0.05 }}
+                  className="absolute top-4 left-4 text-[10px] tracking-[0.25em] uppercase text-gold bg-charcoal/70 backdrop-blur-sm px-3 py-1 border border-gold/30"
+                >
                   {cut.origin}
-                </span>
+                </motion.span>
                 {/* Hover flame */}
-                <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-x-2 group-hover:translate-x-0">
                   <Flame className="h-5 w-5 text-ember animate-flicker" strokeWidth={1.5} />
                 </div>
                 {/* Name overlay */}
                 <h3 className="absolute bottom-4 left-5 font-display text-3xl text-cream">
                   {cut.name}
                 </h3>
+                {/* Gold line under name on hover */}
+                <motion.span
+                  className="absolute bottom-3 left-5 h-px bg-gold"
+                  initial={{ width: 0 }}
+                  whileInView={{ width: 0 }}
+                  whileHover={{ width: "50%" }}
+                />
               </div>
               {/* Body */}
               <div className="p-6">
                 <p className="text-cream/65 text-sm leading-relaxed">{cut.desc}</p>
                 <div className="mt-4 flex items-center gap-2 text-gold/70 group-hover:text-gold transition-colors">
-                  <span className="h-px w-6 bg-current" />
+                  <span className="h-px w-6 bg-current transition-all duration-500 group-hover:w-10" />
                   <span className="text-[10px] tracking-[0.3em] uppercase">Servicio continuo</span>
                 </div>
               </div>

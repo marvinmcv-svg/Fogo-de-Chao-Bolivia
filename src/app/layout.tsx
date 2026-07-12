@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { PageLoader } from "@/components/site/page-loader";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -58,10 +59,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" suppressHydrationWarning className="dark">
+    <html lang="es" suppressHydrationWarning className="dark" data-scroll-behavior="smooth">
       <body
         className={`${inter.variable} ${playfair.variable} ${cormorant.variable} antialiased bg-background text-foreground font-sans`}
       >
+        <PageLoader />
         {children}
         <Toaster />
       </body>

@@ -32,3 +32,78 @@ model ContactMessage {
   message   String
   createdAt DateTime @default(now())
 }
+
+model MeatCut {
+  id        String   @id @default(cuid())
+  name      String
+  origin    String
+  desc      String
+  img       String
+  order     Int      @default(0)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GalleryItem {
+  id        String   @id @default(cuid())
+  src       String
+  tag       String
+  span      String   @default("normal") // tall | wide | normal
+  order     Int      @default(0)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  quote     String
+  name      String
+  role      String
+  rating    Int      @default(5)
+  order     Int      @default(0)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PricingTier {
+  id        String   @id @default(cuid())
+  name      String
+  price     String
+  per       String
+  hours     String
+  features  String   // JSON-encoded array of strings
+  featured  Boolean  @default(false)
+  order     Int      @default(0)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model VideoShowcase {
+  id        String   @id @default(cuid())
+  title     String
+  src       String
+  poster    String
+  desc      String?
+  order     Int      @default(0)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AdminUser {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String   // hashed
+  createdAt DateTime @default(now())
+}

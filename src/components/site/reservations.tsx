@@ -15,7 +15,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { IMAGES, RESTAURANT } from "@/lib/site-data";
+import { STATIC_IMAGES } from "@/lib/content";
+import type { SettingMap } from "@/lib/content";
 
 const TIME_SLOTS = [
   "11:30", "12:00", "12:30", "13:00", "13:30", "14:00",
@@ -32,7 +33,9 @@ const OCCASIONS = [
   "Sin ocasión especial",
 ];
 
-export function Reservations() {
+export function Reservations({ settings }: { settings?: SettingMap }) {
+  const phone = settings?.phone ?? "+591 3 333 4444";
+  const email = settings?.email ?? "reservas@fogodechao.bo";
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
@@ -87,7 +90,7 @@ export function Reservations() {
       {/* Background */}
       <div className="absolute inset-0">
         <img
-          src={IMAGES.reservation}
+          src={STATIC_IMAGES.reservation}
           alt="Salón de Fogo de Chão"
           className="h-full w-full object-cover"
         />
@@ -123,10 +126,10 @@ export function Reservations() {
 
             <div className="space-y-4">
               {[
-                { icon: Clock, label: "Almuerzo", value: "Martes a Domingo · 11:30 – 14:30" },
-                { icon: Clock, label: "Cena", value: "Martes a Domingo · 19:00 – 22:00" },
-                { icon: Phone, label: "Teléfono", value: RESTAURANT.phone },
-                { icon: Mail, label: "Correo", value: RESTAURANT.email },
+                { icon: Clock, label: "Almuerzo", value: settings?.hours_lunch ?? "Martes a Domingo · 11:30 – 14:30" },
+                { icon: Clock, label: "Cena", value: settings?.hours_dinner ?? "Martes a Domingo · 19:00 – 22:00" },
+                { icon: Phone, label: "Teléfono", value: phone },
+                { icon: Mail, label: "Correo", value: email },
               ].map((row) => (
                 <div key={row.label} className="flex items-center gap-4">
                   <span className="flex h-10 w-10 items-center justify-center rounded-sm border border-gold/25 bg-gold/5">

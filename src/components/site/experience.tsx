@@ -1,13 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { EXPERIENCE_STEPS, IMAGES } from "@/lib/site-data";
+import { EXPERIENCE_STEPS, STATIC_IMAGES } from "@/lib/content";
 
 export function Experience() {
   return (
     <section id="experience" className="relative py-24 md:py-32 bg-card/30">
       <div className="absolute inset-0 opacity-[0.04] pointer-events-none"
-           style={{ backgroundImage: `url(${IMAGES.texture})`, backgroundSize: "cover" }} />
+           style={{ backgroundImage: `url(${STATIC_IMAGES.texture})`, backgroundSize: "cover" }} />
 
       <div className="container mx-auto max-w-7xl px-5 relative">
         {/* Heading */}

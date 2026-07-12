@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Instagram } from "lucide-react";
-import { GALLERY } from "@/lib/site-data";
+import type { GalleryItem } from "@prisma/client";
 
 const spanClass: Record<string, string> = {
   tall: "md:row-span-2",
@@ -11,7 +11,7 @@ const spanClass: Record<string, string> = {
   normal: "",
 };
 
-export function Gallery() {
+export function Gallery({ items }: { items: GalleryItem[] }) {
   const [active, setActive] = useState<number | null>(null);
 
   return (
@@ -60,9 +60,9 @@ export function Gallery() {
 
         {/* Masonry-ish grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 auto-rows-[180px] md:auto-rows-[220px]">
-          {GALLERY.map((item, i) => (
+          {items.map((item, i) => (
             <motion.button
-              key={i}
+              key={item.id}
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, margin: "-30px" }}
@@ -89,7 +89,7 @@ export function Gallery() {
 
       {/* Lightbox */}
       <AnimatePresence>
-        {active !== null && (
+        {active !== null && items[active] && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -114,13 +114,13 @@ export function Gallery() {
               className="relative max-w-5xl w-full max-h-[85vh]"
             >
               <img
-                src={GALLERY[active].src}
-                alt={GALLERY[active].tag}
+                src={items[active].src}
+                alt={items[active].tag}
                 className="w-full h-full object-contain max-h-[80vh] rounded-sm border border-gold/20"
               />
               <div className="text-center mt-4">
                 <span className="text-[11px] tracking-[0.3em] uppercase text-gold">
-                  {GALLERY[active].tag}
+                  {items[active].tag}
                 </span>
               </div>
             </motion.div>

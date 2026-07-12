@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Flame } from "lucide-react";
-import { IMAGES } from "@/lib/site-data";
+import { STATIC_IMAGES } from "@/lib/content";
 
 export function QuoteBanner() {
   return (
@@ -10,7 +10,7 @@ export function QuoteBanner() {
       {/* Background */}
       <div className="absolute inset-0">
         <img
-          src={IMAGES.fire}
+          src={STATIC_IMAGES.fire}
           alt="Fuego"
           className="h-full w-full object-cover opacity-40"
         />

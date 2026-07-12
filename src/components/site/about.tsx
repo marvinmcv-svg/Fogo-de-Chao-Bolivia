@@ -2,9 +2,12 @@
 
 import { motion } from "framer-motion";
 import { Flame } from "lucide-react";
-import { IMAGES } from "@/lib/site-data";
+import { STATIC_IMAGES } from "@/lib/content";
+import type { SettingMap } from "@/lib/content";
 
-export function About() {
+export function About({ settings }: { settings?: SettingMap }) {
+  const heading =
+    settings?.about_heading ?? "Del sur de Brasil al corazón de Bolivia";
   return (
     <section id="about" className="relative py-24 md:py-36 overflow-hidden">
       {/* Soft ember glow */}
@@ -25,14 +28,14 @@ export function About() {
               <div className="space-y-4">
                 <div className="overflow-hidden rounded-sm border border-gold/15">
                   <img
-                    src={IMAGES.about}
+                    src={STATIC_IMAGES.about}
                     alt="Gaúcho tallando carne a la parrilla"
                     className="w-full h-72 object-cover hover:scale-105 transition-transform duration-700"
                   />
                 </div>
                 <div className="overflow-hidden rounded-sm border border-gold/15">
                   <img
-                    src={IMAGES.fire}
+                    src={STATIC_IMAGES.fire}
                     alt="Brasas vivas"
                     className="w-full h-48 object-cover hover:scale-105 transition-transform duration-700"
                   />
@@ -41,14 +44,14 @@ export function About() {
               <div className="space-y-4 pt-10">
                 <div className="overflow-hidden rounded-sm border border-gold/15">
                   <img
-                    src={IMAGES.aboutSecondary}
+                    src={STATIC_IMAGES.aboutSecondary}
                     alt="Servicio de churrasco"
                     className="w-full h-48 object-cover hover:scale-105 transition-transform duration-700"
                   />
                 </div>
                 <div className="overflow-hidden rounded-sm border border-gold/15">
                   <img
-                    src={IMAGES.texture}
+                    src={STATIC_IMAGES.texture}
                     alt="Carne a la parrilla"
                     className="w-full h-72 object-cover hover:scale-105 transition-transform duration-700"
                   />
@@ -87,8 +90,10 @@ export function About() {
             </div>
 
             <h2 className="font-display text-4xl md:text-5xl lg:text-6xl text-cream leading-[1.05] mb-7">
-              Del sur de Brasil al
-              <span className="text-gold-gradient italic"> corazón de Bolivia</span>
+              {heading.split(" ").slice(0, -2).join(" ")}{" "}
+              <span className="text-gold-gradient italic">
+                {heading.split(" ").slice(-2).join(" ")}
+              </span>
             </h2>
 
             <div className="space-y-5 text-cream/70 leading-relaxed text-[15px] md:text-base">

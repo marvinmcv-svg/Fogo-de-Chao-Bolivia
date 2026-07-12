@@ -2,9 +2,20 @@
 
 import { motion } from "framer-motion";
 import { Star, Quote } from "lucide-react";
-import { TESTIMONIALS } from "@/lib/site-data";
+import type { Testimonial } from "@prisma/client";
+import type { SettingMap } from "@/lib/content";
 
-export function Testimonials() {
+export function Testimonials({
+  testimonials,
+  settings,
+}: {
+  testimonials: Testimonial[];
+  settings?: SettingMap;
+}) {
+  const googleRating = settings?.google_rating ?? "4.8";
+  const facebookRating = settings?.facebook_rating ?? "4.7";
+  const happyCustomers = settings?.happy_customers ?? "+10k";
+
   return (
     <section className="relative py-24 md:py-32 overflow-hidden">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-2/3 bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
@@ -40,19 +51,28 @@ export function Testimonials() {
 
         {/* Cards */}
         <div className="grid md:grid-cols-3 gap-6">
-          {TESTIMONIALS.map((t, i) => (
+          {testimonials.map((t, i) => (
             <motion.figure
-              key={t.name}
-              initial={{ opacity: 0, y: 40 }}
+              key={t.id}
+              initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.7, delay: i * 0.12 }}
+              transition={{ duration: 0.7, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -6 }}
               className="relative bg-card/40 border border-gold/15 rounded-sm p-8 hover:border-gold/35 transition-colors"
             >
               <Quote className="absolute top-6 right-6 h-10 w-10 text-gold/10" fill="currentColor" />
               <div className="flex gap-1 mb-5">
                 {Array.from({ length: t.rating }).map((_, idx) => (
-                  <Star key={idx} className="h-4 w-4 text-gold" fill="currentColor" strokeWidth={0} />
+                  <motion.span
+                    key={idx}
+                    initial={{ opacity: 0, scale: 0 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.2 + idx * 0.08, type: "spring", stiffness: 200 }}
+                  >
+                    <Star className="h-4 w-4 text-gold" fill="currentColor" strokeWidth={0} />
+                  </motion.span>
                 ))}
               </div>
               <blockquote className="text-cream/80 leading-relaxed font-serif italic text-lg mb-7">
@@ -81,7 +101,7 @@ export function Testimonials() {
         >
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 justify-center">
-              <span className="font-display text-3xl text-gold">4.8</span>
+              <span className="font-display text-3xl text-gold">{googleRating}</span>
               <Star className="h-5 w-5 text-gold" fill="currentColor" strokeWidth={0} />
             </div>
             <span className="text-[10px] tracking-[0.25em] uppercase text-cream/45 mt-1">
@@ -90,14 +110,14 @@ export function Testimonials() {
           </div>
           <div className="h-10 w-px bg-gold/15" />
           <div className="flex flex-col">
-            <span className="font-display text-3xl text-gold">4.7</span>
+            <span className="font-display text-3xl text-gold">{facebookRating}</span>
             <span className="text-[10px] tracking-[0.25em] uppercase text-cream/45 mt-1">
               Facebook
             </span>
           </div>
           <div className="h-10 w-px bg-gold/15" />
           <div className="flex flex-col">
-            <span className="font-display text-3xl text-gold">+10k</span>
+            <span className="font-display text-3xl text-gold">{happyCustomers}</span>
             <span className="text-[10px] tracking-[0.25em] uppercase text-cream/45 mt-1">
               Comensales felices
             </span>

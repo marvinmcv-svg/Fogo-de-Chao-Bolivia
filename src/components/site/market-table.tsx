@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Leaf, Check } from "lucide-react";
-import { IMAGES, MARKET_TABLE } from "@/lib/site-data";
+import { STATIC_IMAGES, MARKET_TABLE_ITEMS } from "@/lib/content";
 
 export function MarketTable() {
   return (
@@ -19,7 +19,7 @@ export function MarketTable() {
           >
             <div className="overflow-hidden rounded-sm border border-gold/20">
               <img
-                src={IMAGES.marketTable}
+                src={STATIC_IMAGES.marketTable}
                 alt="Market Table gourmet"
                 className="w-full h-[520px] object-cover hover:scale-105 transition-transform duration-1000"
               />
@@ -59,7 +59,7 @@ export function MarketTable() {
 
             {/* Items grid */}
             <div className="grid sm:grid-cols-2 gap-3">
-              {MARKET_TABLE.map((item, i) => (
+              {MARKET_TABLE_ITEMS.map((item, i) => (
                 <motion.div
                   key={item}
                   initial={{ opacity: 0, x: -10 }}

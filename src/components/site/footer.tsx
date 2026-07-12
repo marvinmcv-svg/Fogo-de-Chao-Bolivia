@@ -1,9 +1,17 @@
 "use client";
 
 import { Flame, Instagram, Facebook, Phone, Mail, MapPin } from "lucide-react";
-import { RESTAURANT } from "@/lib/site-data";
+import type { SettingMap } from "@/lib/content";
 
-export function Footer() {
+export function Footer({ settings }: { settings?: SettingMap }) {
+  const name = settings?.restaurant_name ?? "Fogo de Chão";
+  const address = settings?.address ?? "4to Anillo San Martín, Santa Cruz de la Sierra, Bolivia";
+  const phone = settings?.phone ?? "+591 3 333 4444";
+  const email = settings?.email ?? "reservas@fogodechao.bo";
+  const instagram = settings?.instagram ?? "https://www.instagram.com/fogodechao.bo/?hl=es";
+  const facebook = settings?.facebook ?? "https://www.facebook.com/fogodechaobolivia";
+  const whatsapp = settings?.whatsapp ?? "+591 700 00000";
+
   return (
     <footer className="relative bg-charcoal border-t border-gold/15 mt-auto">
       {/* Top ember glow */}
@@ -19,7 +27,7 @@ export function Footer() {
               </span>
               <div className="flex flex-col leading-none">
                 <span className="font-display text-2xl tracking-wide text-cream">
-                  Fogo de Chão
+                  {name}
                 </span>
                 <span className="font-sans text-[10px] tracking-[0.3em] uppercase text-gold/80 mt-0.5">
                   Bolivia · Rodizio
@@ -31,13 +39,13 @@ export function Footer() {
               Cruz de la Sierra. Fuego, paciencia y hospitalidad brasileña desde 1979.
             </p>
             <div className="flex items-center gap-3">
-              <SocialLink href={RESTAURANT.instagram} label="Instagram">
+              <SocialLink href={instagram} label="Instagram">
                 <Instagram className="h-4 w-4" />
               </SocialLink>
-              <SocialLink href={RESTAURANT.facebook} label="Facebook">
+              <SocialLink href={facebook} label="Facebook">
                 <Facebook className="h-4 w-4" />
               </SocialLink>
-              <SocialLink href={`https://wa.me/${RESTAURANT.whatsapp.replace(/[^0-9]/g, "")}`} label="WhatsApp">
+              <SocialLink href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`} label="WhatsApp">
                 <span className="text-sm font-bold">W</span>
               </SocialLink>
             </div>
@@ -51,7 +59,7 @@ export function Footer() {
                 { href: "#about", label: "Nuestra Tradición" },
                 { href: "#experience", label: "La Experiencia" },
                 { href: "#cuts", label: "Los Cortes" },
-                { href: "#market", label: "Market Table" },
+                { href: "#videos", label: "Videos" },
                 { href: "#gallery", label: "Galería" },
                 { href: "#reservations", label: "Reservar Mesa" },
               ].map((l) => (
@@ -73,18 +81,18 @@ export function Footer() {
             <ul className="space-y-3.5 text-sm">
               <li className="flex items-start gap-3 text-cream/55">
                 <MapPin className="h-4 w-4 text-gold/70 mt-0.5 shrink-0" strokeWidth={1.5} />
-                <span>{RESTAURANT.address}</span>
+                <span>{address}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="h-4 w-4 text-gold/70 shrink-0" strokeWidth={1.5} />
-                <a href={`tel:${RESTAURANT.phone}`} className="text-cream/55 hover:text-gold transition-colors">
-                  {RESTAURANT.phone}
+                <a href={`tel:${phone}`} className="text-cream/55 hover:text-gold transition-colors">
+                  {phone}
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="h-4 w-4 text-gold/70 shrink-0" strokeWidth={1.5} />
-                <a href={`mailto:${RESTAURANT.email}`} className="text-cream/55 hover:text-gold transition-colors">
-                  {RESTAURANT.email}
+                <a href={`mailto:${email}`} className="text-cream/55 hover:text-gold transition-colors">
+                  {email}
                 </a>
               </li>
             </ul>
@@ -94,7 +102,7 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="mt-12 pt-7 border-t border-gold/10 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-cream/40 text-xs text-center md:text-left">
-            © {new Date().getFullYear()} Fogo de Chão Bolivia. Todos los derechos
+            © {new Date().getFullYear()} {name} Bolivia. Todos los derechos
             reservados. Hecho con fuego en Santa Cruz de la Sierra.
           </p>
           <div className="flex items-center gap-5 text-xs">
@@ -104,8 +112,8 @@ export function Footer() {
             <a href="#" className="text-cream/40 hover:text-gold transition-colors">
               Privacidad
             </a>
-            <a href="#reservations" className="text-gold/70 hover:text-gold transition-colors">
-              Reservar →
+            <a href="/admin/login" className="text-gold/50 hover:text-gold transition-colors">
+              Admin
             </a>
           </div>
         </div>

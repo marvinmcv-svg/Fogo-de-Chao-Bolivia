@@ -4,17 +4,19 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Flame } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { SettingMap } from "@/lib/content";
 
 const NAV_LINKS = [
   { href: "#about", label: "Tradición" },
   { href: "#experience", label: "Experiencia" },
   { href: "#cuts", label: "Cortes" },
-  { href: "#market", label: "Market Table" },
+  { href: "#videos", label: "Videos" },
   { href: "#gallery", label: "Galería" },
   { href: "#visit", label: "Visítanos" },
 ];
 
-export function Navbar() {
+export function Navbar({ settings }: { settings?: SettingMap }) {
+  const cityName = settings?.city ?? "Santa Cruz · Bolivia";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 

@@ -2,13 +2,23 @@
 
 import { motion } from "framer-motion";
 import { MapPin, Clock, Phone, Mail, MessageCircle } from "lucide-react";
-import { RESTAURANT } from "@/lib/site-data";
 import { Button } from "@/components/ui/button";
+import type { SettingMap } from "@/lib/content";
 
-export function Location() {
-  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(
-    RESTAURANT.address
-  )}&output=embed`;
+export function Location({ settings }: { settings?: SettingMap }) {
+  const address = settings?.address ?? "4to Anillo San Martín, Santa Cruz de la Sierra, Bolivia";
+  const phone = settings?.phone ?? "+591 3 333 4444";
+  const email = settings?.email ?? "reservas@fogodechao.bo";
+  const whatsapp = settings?.whatsapp ?? "+591 700 00000";
+
+  const hours = [
+    { label: "Almuerzo Rodizio", time: settings?.hours_lunch ?? "Martes – Domingo · 11:30 – 14:30" },
+    { label: "Cena Rodizio", time: settings?.hours_dinner ?? "Martes – Domingo · 19:00 – 22:00" },
+    { label: "Bar Lounge", time: settings?.hours_bar ?? "Todas las noches · 18:00 – 00:00" },
+    { label: "Lunes", time: settings?.hours_monday ?? "Cerrado" },
+  ];
+
+  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
 
   return (
     <section id="visit" className="relative py-24 md:py-32 bg-card/30">
@@ -70,12 +80,12 @@ export function Location() {
             className="lg:col-span-2 flex flex-col gap-5"
           >
             <InfoCard icon={MapPin} title="Dirección">
-              <p className="text-cream/75 text-sm leading-relaxed">{RESTAURANT.address}</p>
+              <p className="text-cream/75 text-sm leading-relaxed">{address}</p>
             </InfoCard>
 
             <InfoCard icon={Clock} title="Horarios">
               <ul className="space-y-2 mt-1">
-                {RESTAURANT.hours.map((h) => (
+                {hours.map((h) => (
                   <li key={h.label} className="flex items-baseline justify-between gap-3 text-sm">
                     <span className="text-gold/80 text-xs tracking-[0.2em] uppercase">
                       {h.label}
@@ -88,11 +98,11 @@ export function Location() {
 
             <InfoCard icon={Phone} title="Contacto">
               <div className="space-y-1.5 text-sm">
-                <a href={`tel:${RESTAURANT.phone}`} className="block text-cream/75 hover:text-gold transition-colors">
-                  {RESTAURANT.phone}
+                <a href={`tel:${phone}`} className="block text-cream/75 hover:text-gold transition-colors">
+                  {phone}
                 </a>
-                <a href={`mailto:${RESTAURANT.email}`} className="block text-cream/75 hover:text-gold transition-colors">
-                  {RESTAURANT.email}
+                <a href={`mailto:${email}`} className="block text-cream/75 hover:text-gold transition-colors">
+                  {email}
                 </a>
               </div>
             </InfoCard>
@@ -102,7 +112,7 @@ export function Location() {
                 asChild
                 className="bg-gold text-charcoal hover:bg-gold/90 rounded-none py-5 border border-gold/40"
               >
-                <a href={`https://wa.me/${RESTAURANT.whatsapp.replace(/[^0-9]/g, "")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
+                <a href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
                   <MessageCircle className="h-4 w-4" />
                   WhatsApp
                 </a>
@@ -112,7 +122,7 @@ export function Location() {
                 variant="outline"
                 className="border-gold/40 text-cream hover:bg-gold/10 hover:text-gold rounded-none py-5"
               >
-                <a href={`tel:${RESTAURANT.phone}`} className="flex items-center gap-2">
+                <a href={`tel:${phone}`} className="flex items-center gap-2">
                   <Phone className="h-4 w-4" />
                   Llamar
                 </a>

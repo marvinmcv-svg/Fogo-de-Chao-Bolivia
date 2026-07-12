@@ -191,3 +191,100 @@
 .animate-flicker {
   animation: flicker 4s ease-in-out infinite;
 }
+
+/* Marquee — for Instagram-style scrolling feed */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+.animate-marquee-slow {
+  animation: marquee 60s linear infinite;
+}
+.animate-marquee-reverse {
+  animation: marquee 50s linear infinite reverse;
+}
+.marquee-track:hover .animate-marquee,
+.marquee-track:hover .animate-marquee-slow,
+.marquee-track:hover .animate-marquee-reverse {
+  animation-play-state: paused;
+}
+
+/* Reveal clip-path for premium image entrances */
+@keyframes reveal-clip {
+  0% { clip-path: inset(0 0 100% 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+.animate-reveal-clip {
+  animation: reveal-clip 1s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+/* Slow spin for decorative rings */
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spin-slow 30s linear infinite;
+}
+
+/* Float for badges */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+/* Page loader */
+@keyframes loader-fade {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+.loader-exit {
+  animation: loader-fade 0.8s ease-out forwards;
+  animation-delay: 1.2s;
+}
+
+/* Gold underline draw on hover (for nav) */
+.draw-line {
+  position: relative;
+}
+.draw-line::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: -4px;
+  height: 1px; width: 0;
+  background: var(--gold);
+  transition: width 0.4s ease;
+}
+.draw-line:hover::after { width: 100%; }
+
+/* Glow pulse for CTA */
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 30px -10px oklch(0.58 0.19 38 / 0.4); }
+  50% { box-shadow: 0 0 50px -5px oklch(0.58 0.19 38 / 0.7); }
+}
+.glow-pulse {
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+
+/* Tilt card 3D hover base */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tilt-card:hover {
+  transform: perspective(1000px) rotateY(-4deg) rotateX(3deg) translateZ(10px);
+}
+
+/* Gradient border (premium) */
+.gradient-border {
+  position: relative;
+  background: linear-gradient(var(--card), var(--card)) padding-box,
+              linear-gradient(135deg, oklch(0.82 0.13 75 / 0.5), transparent, oklch(0.58 0.19 38 / 0.4)) border-box;
+  border: 1px solid transparent;
+}
