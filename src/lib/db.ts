@@ -14,7 +14,8 @@ if (cached && (!cached.siteSetting || !cached.meatCut)) {
 export const db =
   globalForPrisma.prisma ??
   new PrismaClient({
-    log: ['query'],
+    // Only log errors, not every query (query logging causes high memory usage)
+    log: ['error'],
   })
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db

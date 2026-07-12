@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
   if (!(await isAdminLoggedIn(req))) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
-  let body: unknown;
+  let body: Record<string, unknown> | null;
   try {
     body = await req.json().catch(() => null);
   } catch {

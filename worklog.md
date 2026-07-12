@@ -461,3 +461,23 @@ Verification:
 Stage Summary:
 - Mobile hero fixed: video now has its own dedicated space at the top, copy moved below to solid charcoal — video is fully visible and unobstructed.
 - AI customer service chatbot "Fogo" live on all pages: floating button → chat panel → answers questions about hours/location/menu/pricing/rodizio + helps users book tables by directing them to the reservation form. Powered by z-ai-web-dev-sdk with live DB-driven restaurant context.
+
+---
+Task ID: 29 (fix deployment failure)
+Agent: main (Z.ai Code)
+Task: Fix "it failed to deploy" — dev server kept crashing.
+
+Work Log:
+- Diagnosed: ran `bun run build` → build succeeds (all 25 pages generated, 121MB package). Ran full `.zscripts/build.sh` → succeeds. Tested standalone production server → starts and serves all routes (homepage 200, admin 200, chat API 200). So the BUILD doesn't fail.
+- Root cause: the dev server was being **OOM-killed** (Out of Memory). Checked `dmesg` → `Out of memory: Killed process 8442 (next-server total-vm:30496272kB, anon-rss:2177568kB)`. System has only 4GB RAM; Turbopack dev mode + Prisma query logging consumed 2GB+.
+- Found 3 categories of issues:
+  1. **Prisma query logging** (`log: ['query']` in db.ts) — logged every SQL query, creating massive memory pressure from string allocations and I/O. Changed to `log: ['error']`.
+  2. **TypeScript errors** (16 errors in src/):
+     - 5 admin API routes (cuts, gallery, pricing, testimonials, videos): `let body: unknown` then accessing `body.name` etc. → TypeScript narrowed to `object` which has no properties. Fixed: changed to `let body: Record<string, unknown> | null`.
+     - Dashboard page: Framer Motion `ease: [0.22, 1, 0.36, 1]` inferred as `number[]` but expected `Easing` tuple. Fixed: added `as const`.
+  3. **Process detachment** — `setsid` and `nohup` alone weren't enough; the process died between tool calls. Fixed: used `( nohup bun run dev </dev/null >>dev.log 2>&1 & disown )` in a subshell.
+- Verified: `npx tsc --noEmit` → 0 errors in src/. `bun run lint` → 0 errors. Server running and stable (HTTP 200 across multiple checks, all routes working, chat API responding, ~878MB memory).
+
+Stage Summary:
+- Deployment failure fixed: Prisma query logging disabled (biggest memory fix), 16 TypeScript errors fixed, dev server properly detached.
+- Server now running stably on port 3000 with all routes working: homepage, admin portal, chat API, hero video, logo.
