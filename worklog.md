@@ -614,3 +614,21 @@ Verification:
 Stage Summary:
 - Desktop video now shows the FULL video content (zoomed out — entire skewer and context visible) with a blurred copy of the video filling the sides so the screen is fully covered with no black bars.
 - Mobile completely unchanged — single object-cover video filling the screen.
+
+---
+Task ID: 36 (desktop video cover entire screen, meat focus)
+Agent: main (Z.ai Code)
+Task: Video should cover the entire desktop screen (no blurred backdrop) with the meat as the focus.
+
+Work Log:
+- Removed the blurred backdrop + object-contain approach (previous task). Reverted to a SINGLE video element with object-cover on all devices.
+- Added object-center (object-position: 50% 50%) so the meat stays centered and well-framed in the visible crop on both mobile and desktop.
+- Verified via DOM eval: single video, objectFit:"cover", objectPosition:"50% 50%".
+
+Verification:
+- Desktop (1440×900): VLM confirmed "video covers the entire screen with no black bars/blurred sides/letterbox, meat clearly visible and well-framed as the focus, video content prominent and clear". ✓
+- Mobile (390×844): VLM confirmed "video covers the entire screen, meat clearly visible and well-framed, no issues". ✓
+- Lint: 0 errors.
+
+Stage Summary:
+- Single object-cover video fills the entire screen on all devices. object-position: center keeps the meat well-framed as the focus. No blurred backdrop, no letterbox — just the video covering the full screen with the meat front and center.
