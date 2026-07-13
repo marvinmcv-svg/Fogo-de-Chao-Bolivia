@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Flame, UtensilsCrossed, ChevronDown } from "lucide-react";
+import { UtensilsCrossed, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { SettingMap } from "@/lib/content";
 import { Counter } from "@/components/site/counter";
@@ -30,7 +30,9 @@ export function Hero({ settings }: { settings?: SettingMap }) {
         id="top"
         className="relative h-screen min-h-[520px] w-full overflow-hidden grain bg-charcoal"
       >
-        {/* The video — fills the entire viewport */}
+        {/* The video — fills the entire viewport.
+            Mobile: object-cover (fills screen, perfect zoom).
+            Desktop: object-contain (zooms out, shows full video with letterbox). */}
         <video
           src={HERO_VIDEO}
           poster={HERO_POSTER}
@@ -38,23 +40,10 @@ export function Hero({ settings }: { settings?: SettingMap }) {
           loop
           muted
           playsInline
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover lg:object-contain"
         />
         {/* Very subtle top fade ONLY for navbar legibility — rest of video is clean */}
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-charcoal/70 to-transparent pointer-events-none" />
-
-        {/* Minimal floating eyebrow tag (top center, doesn't block the video) */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="absolute top-20 sm:top-24 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 bg-charcoal/50 backdrop-blur-sm border border-gold/30 px-4 py-2 rounded-sm"
-        >
-          <Flame className="h-3.5 w-3.5 text-ember animate-flicker" strokeWidth={1.5} />
-          <span className="text-[10px] sm:text-[11px] tracking-[0.4em] uppercase text-gold">
-            Rodizio Brasileño
-          </span>
-        </motion.div>
 
         {/* Scroll cue at the very bottom edge — doesn't block the video */}
         <motion.div

@@ -553,3 +553,25 @@ Verification:
 
 Stage Summary:
 - Hero video now fills the entire first screen with zero copy blocking it. Title, subtitle, description, buttons, and stats are in a dedicated section below the video on solid charcoal. User sees the FULL video, then scrolls to read the copy.
+
+---
+Task ID: 33 (desktop video zoom-out + remove tag + Marvin AI receptionist)
+Agent: main (Z.ai Code)
+Task: (1) Zoom out video on desktop (keep mobile zoom), (2) remove "Rodizio Brasileño" tag from hero, (3) bot introduces itself as "Marvin the AI receptionist".
+
+Work Log:
+- Hero video zoom: changed video className from `object-cover` to `object-cover lg:object-contain`. Mobile keeps object-cover (fills screen perfectly). Desktop uses object-contain (zooms out, shows full video with letterbox bars). Verified: VLM confirmed letterbox bars visible on desktop, video fills screen on mobile.
+- Removed "Rodizio Brasileño" floating tag: deleted the entire motion.div block (Flame icon + "Rodizio Brasileño" span) from the hero. Removed unused Flame import. Verified via DOM eval: 0 elements with "Rodizio Brasileño" text.
+- Bot introduction: updated src/app/api/chat/route.ts system prompt — "Eres Marvin, el recepcionista AI..." + instruction "Cuando te pregunten quién eres, preséntate como 'Marvin, el recepcionista AI de Fogo de Chão'". Updated chat-widget.tsx greeting: "¡Hola! 🔥 Soy Marvin, el recepcionista AI de Fogo de Chão...". Updated chat header subtitle from "Asistente virtual · En línea" to "Recepcionista AI · En línea".
+
+Verification:
+- Desktop: VLM confirmed video zoomed out with letterbox bars, full video visible. ✓
+- Mobile: VLM confirmed video fills entire screen (object-cover), no letterbox. ✓
+- "Rodizio Brasileño" tag: 0 elements in DOM (removed on both mobile + desktop). ✓
+- Bot: curl "Hola, quién eres?" → "¡Hola! Soy Marvin, el recepcionista AI de Fogo de Chao..." ✓
+- Lint: 0 errors.
+
+Stage Summary:
+- Desktop video now zoomed out (object-contain) showing the full video with letterbox; mobile keeps the perfect fill (object-cover).
+- "Rodizio Brasileño" floating tag removed from the hero on all devices.
+- Chatbot now introduces itself as "Marvin, el recepcionista AI" in the greeting, header subtitle, and when asked who it is.

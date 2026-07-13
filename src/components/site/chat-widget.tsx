@@ -12,7 +12,7 @@ interface Message {
 const GREETING: Message = {
   role: "assistant",
   content:
-    "¡Hola! 🔥 Soy Marvin, tu asistente virtual. Puedo ayudarte con horarios, ubicación, la experiencia rodizio y reservar tu mesa. ¿En qué puedo ayudarte?",
+    "¡Hola! 🔥 Soy Marvin, el recepcionista AI de Fogo de Chão. Puedo ayudarte con horarios, ubicación, la experiencia rodizio y reservar tu mesa. ¿En qué puedo ayudarte?",
 };
 
 const QUICK_PROMPTS = [
@@ -169,7 +169,7 @@ export function ChatWidget() {
                 </div>
                 <p className="text-[10px] text-emerald-400/80 mt-0.5 flex items-center gap-1">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Asistente virtual · En línea
+                  Recepcionista AI · En línea
                 </p>
               </div>
               <button
