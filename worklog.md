@@ -575,3 +575,20 @@ Stage Summary:
 - Desktop video now zoomed out (object-contain) showing the full video with letterbox; mobile keeps the perfect fill (object-cover).
 - "Rodizio Brasileño" floating tag removed from the hero on all devices.
 - Chatbot now introduces itself as "Marvin, el recepcionista AI" in the greeting, header subtitle, and when asked who it is.
+
+---
+Task ID: 34 (desktop video cover full screen)
+Agent: main (Z.ai Code)
+Task: Desktop video was zoomed out too much (letterbox). Make it cover the whole screen. Keep mobile as-is.
+
+Work Log:
+- Changed video className from `object-cover lg:object-contain` back to `object-cover` (all breakpoints). The previous `lg:object-contain` caused letterbox bars on desktop — user said "zoomed out too much". Now desktop uses object-cover (fills entire screen, crops edges) same as mobile.
+- Updated comment to reflect the change.
+
+Verification:
+- Desktop (1440px): VLM confirmed "video covers the entire screen (no letterbox/black bars on the sides), video content fully visible, no large title/copy blocking it". ✓
+- Mobile (390px): VLM confirmed "video filling the entire screen (object-cover, no letterbox bars), video content visible". Unchanged. ✓
+- Lint: 0 errors.
+
+Stage Summary:
+- Desktop and mobile both use object-cover — video fills the entire screen on all devices with no letterbox bars. Mobile unchanged from before.

@@ -30,9 +30,7 @@ export function Hero({ settings }: { settings?: SettingMap }) {
         id="top"
         className="relative h-screen min-h-[520px] w-full overflow-hidden grain bg-charcoal"
       >
-        {/* The video — fills the entire viewport.
-            Mobile: object-cover (fills screen, perfect zoom).
-            Desktop: object-contain (zooms out, shows full video with letterbox). */}
+        {/* The video — fills the entire viewport on all devices (object-cover). */}
         <video
           src={HERO_VIDEO}
           poster={HERO_POSTER}
@@ -40,7 +38,7 @@ export function Hero({ settings }: { settings?: SettingMap }) {
           loop
           muted
           playsInline
-          className="absolute inset-0 h-full w-full object-cover lg:object-contain"
+          className="absolute inset-0 h-full w-full object-cover"
         />
         {/* Very subtle top fade ONLY for navbar legibility — rest of video is clean */}
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-charcoal/70 to-transparent pointer-events-none" />
