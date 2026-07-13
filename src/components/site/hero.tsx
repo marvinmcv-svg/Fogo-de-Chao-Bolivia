@@ -6,8 +6,12 @@ import { Button } from "@/components/ui/button";
 import type { SettingMap } from "@/lib/content";
 import { Counter } from "@/components/site/counter";
 
-const HERO_VIDEO = "/videos/hero-rodizio.mp4";
-const HERO_POSTER = "/videos/hero-rodizio-poster.jpg";
+// Mobile: portrait video (9:16) — fills the screen perfectly.
+// Desktop: landscape video (16:9) — covers the wide screen naturally.
+const HERO_VIDEO_MOBILE = "/videos/hero-rodizio.mp4";
+const HERO_POSTER_MOBILE = "/videos/hero-rodizio-poster.jpg";
+const HERO_VIDEO_DESKTOP = "/videos/hero-desktop.mp4";
+const HERO_POSTER_DESKTOP = "/videos/hero-desktop-poster.jpg";
 
 export function Hero({ settings }: { settings?: SettingMap }) {
   const headline = settings?.hero_headline ?? "Fogo de Chão";
@@ -30,17 +34,27 @@ export function Hero({ settings }: { settings?: SettingMap }) {
         id="top"
         className="relative h-screen min-h-[520px] w-full overflow-hidden grain bg-charcoal"
       >
-        {/* Single video covers the entire screen on all devices (object-cover).
-            object-position tuned so the meat (the focus) stays well-framed
-            in the visible crop on both mobile and desktop. */}
+        {/* Two videos: one for mobile (portrait 9:16), one for desktop (landscape 16:9).
+            Each is shown/hidden via Tailwind responsive classes so only the
+            matching video loads on each device. Both use object-cover to fill
+            the entire screen with the meat well-framed. */}
         <video
-          src={HERO_VIDEO}
-          poster={HERO_POSTER}
+          src={HERO_VIDEO_MOBILE}
+          poster={HERO_POSTER_MOBILE}
           autoPlay
           loop
           muted
           playsInline
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="absolute inset-0 h-full w-full object-cover object-center lg:hidden"
+        />
+        <video
+          src={HERO_VIDEO_DESKTOP}
+          poster={HERO_POSTER_DESKTOP}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 h-full w-full object-cover object-center hidden lg:block"
         />
         {/* Very subtle top fade ONLY for navbar legibility — rest of video is clean */}
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-charcoal/70 to-transparent pointer-events-none" />

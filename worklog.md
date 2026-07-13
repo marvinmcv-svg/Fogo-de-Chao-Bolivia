@@ -632,3 +632,34 @@ Verification:
 
 Stage Summary:
 - Single object-cover video fills the entire screen on all devices. object-position: center keeps the meat well-framed as the focus. No blurred backdrop, no letterbox — just the video covering the full screen with the meat front and center.
+
+---
+Task ID: 37 (realistic fire loader + desktop video swap)
+Agent: main (Z.ai Code)
+Task: (1) Upgrade page loader with realistic fire/smoke/sparks animation, (2) use new 16:9 video for desktop hero, keep old portrait video for mobile.
+
+Work Log:
+- Copied upload/brasargent_16x9.mp4 (1920×1080, 16:9 landscape) to public/videos/hero-desktop.mp4. Extracted poster frame at 1s → public/videos/hero-desktop-poster.jpg.
+- REBUILT page-loader.tsx with a canvas-based realistic fire particle system:
+  • Embers: small glowing orange-red particles (HSL hue 20-45) that spawn at the fire source (bottom-center, below the logo), rise with slight horizontal drift, flicker via sin wave, and fade over ~80-140 frames. Shadow blur gives them a warm glow.
+  • Sparks: bright white-yellow fast-moving particles (sharper, shorter life ~40-70 frames) with high shadow blur for a sharp glowing trail.
+  • Smoke: large dark-gray semi-transparent circles that spawn above the fire, drift up slowly, expand (size grows 1+1.8×life), and fade very slowly (~160-240 frames, max 12% opacity).
+  • Fire glow: a flickering radial gradient at the fire source (rgba 255,140,40 → 220,80,20 → 120,30,10 → transparent) that pulses with sin wave + random noise. Secondary warm gold glow beneath the logo.
+  • Particle cap at 400 for performance. Cleanup on unmount (cancelAnimationFrame + removeEventListener).
+  • Logo retains the rotating decorative rings + warm drop-shadow. Loading bar duration extended to 2s to match the longer 2.8s loader display.
+- Updated hero.tsx: TWO separate video elements:
+  • Mobile video (hero-rodizio.mp4, 9:16 portrait): className includes "lg:hidden" — shows on mobile, hidden on desktop.
+  • Desktop video (hero-desktop.mp4, 16:9 landscape): className includes "hidden lg:block" — hidden on mobile, shows on desktop.
+  • Both use object-cover object-center to fill the entire screen with the meat well-framed.
+  • Only the matching video loads on each device (no wasted bandwidth).
+
+Verification:
+- Fire loader: VLM confirmed "glowing embers/sparks clustered at the bottom, warm ambient glow, Fogo de Chão logo visible, Encendiendo el fuego tagline". ✓
+- Desktop hero: DOM confirmed desktop video playing (src=hero-desktop.mp4, paused=false, 1440×900, objectFit:cover). New 16:9 landscape video covers the full screen. ✓
+- Mobile hero: DOM confirmed mobile video showing (src=hero-rodizio.mp4, display:block), desktop video hidden (display:none). VLM confirmed "video covers the full screen, meat visible, portrait video fills mobile screen well". ✓
+- Lint: 0 errors.
+
+Stage Summary:
+- Page loader now has a realistic canvas-based fire animation (embers, sparks, smoke wisps, flickering fire glow) behind the Fogo de Chão logo.
+- Desktop hero uses the new 16:9 landscape video (brasargent_16x9.mp4) which naturally covers the wide desktop screen.
+- Mobile hero unchanged — still uses the portrait video that fills the mobile screen perfectly.
