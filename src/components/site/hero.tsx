@@ -30,7 +30,12 @@ export function Hero({ settings }: { settings?: SettingMap }) {
         id="top"
         className="relative h-screen min-h-[520px] w-full overflow-hidden grain bg-charcoal"
       >
-        {/* The video — fills the entire viewport on all devices (object-cover). */}
+        {/* Desktop: blurred copy of the video fills the screen behind, then the
+            sharp video is layered on top at its natural portrait aspect ratio
+            (sized to screen height, centered). This shows the FULL video content
+            (zoomed out — no vertical crop) while the blurred backdrop fills the
+            side gaps so the screen is fully covered with no black bars.
+            Mobile: single object-cover video fills the screen perfectly. */}
         <video
           src={HERO_VIDEO}
           poster={HERO_POSTER}
@@ -38,7 +43,17 @@ export function Hero({ settings }: { settings?: SettingMap }) {
           loop
           muted
           playsInline
-          className="absolute inset-0 h-full w-full object-cover"
+          aria-hidden
+          className="absolute inset-0 h-full w-full object-cover blur-2xl brightness-50 hidden lg:block"
+        />
+        <video
+          src={HERO_VIDEO}
+          poster={HERO_POSTER}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 h-full w-full object-cover lg:left-1/2 lg:top-0 lg:-translate-x-1/2 lg:h-full lg:w-auto lg:object-contain"
         />
         {/* Very subtle top fade ONLY for navbar legibility — rest of video is clean */}
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-charcoal/70 to-transparent pointer-events-none" />

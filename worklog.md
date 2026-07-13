@@ -592,3 +592,25 @@ Verification:
 
 Stage Summary:
 - Desktop and mobile both use object-cover — video fills the entire screen on all devices with no letterbox bars. Mobile unchanged from before.
+
+---
+Task ID: 35 (desktop video zoom out while covering)
+Agent: main (Z.ai Code)
+Task: Zoom out the desktop video a bit while still covering the full screen. Keep mobile unchanged.
+
+Work Log:
+- Problem: the hero video is 720×1280 (9:16 portrait). The desktop screen is 1440×900 (16:9 landscape). With object-cover, the browser fits the video by WIDTH (1440px), making the height 2560px — so only ~35% of the video's vertical extent is visible (super tight crop). Mathematically, a portrait video cannot cover a landscape screen without heavy cropping.
+- Solution: cinematic "blurred backdrop" technique on desktop only.
+  • Layer 1 (desktop only, hidden on mobile): a copy of the video with object-cover + blur-2xl + brightness-50 fills the entire screen behind, covering any gaps.
+  • Layer 2 (the sharp video): on desktop uses lg:object-contain with lg:h-full lg:w-auto — sized to the screen HEIGHT at the video's natural 9:16 aspect ratio (506×900px), centered horizontally. This shows the FULL video content (entire skewer, hands, knife, kitchen context — no vertical crop). On mobile, this same video element uses object-cover and fills the screen perfectly (unchanged).
+  • The blurred backdrop fills the side gaps so there are no black bars — the screen is fully covered.
+- Verified object-fit via DOM eval: desktop hero video now has objectFit:"contain" at 506×900 (was cover at 1440×900 before). Mobile still has objectFit:"cover" at 390×844.
+
+Verification:
+- Desktop (1440×900): VLM confirmed "screen fully covered with no black bars (blurred background fills sides), full video content visible (entire meat skewer, hands, knife, kitchen context), sharp video centered with blurred background on sides". ✓
+- Mobile (390×844): VLM confirmed "video fills the entire screen (object-cover, no letterbox, no blurred side bars), consistent with single full-screen video". Unchanged. ✓
+- Lint: 0 errors.
+
+Stage Summary:
+- Desktop video now shows the FULL video content (zoomed out — entire skewer and context visible) with a blurred copy of the video filling the sides so the screen is fully covered with no black bars.
+- Mobile completely unchanged — single object-cover video filling the screen.
