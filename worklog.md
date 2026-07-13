@@ -532,3 +532,24 @@ Stage Summary:
 - Credentials: Username = "Username123!", Password = "Password123!"
 - Both are editable in the admin Settings → Seguridad section.
 - Old sessions/cookies invalidated (cookie value now derives from username:password).
+
+---
+Task ID: 32 (hero: full video + separate copy section)
+Agent: main (Z.ai Code)
+Task: Fix hero so the video is fully visible — title and copy were blocking half the screen.
+
+Work Log:
+- Root cause: the previous hero had the video as a full-screen background with ALL copy (eyebrow, headline, subheadline, description, CTAs, stats) overlaid on top at the bottom — blocking ~50% of the video.
+- Solution: split the hero into TWO separate sections:
+  • Section 1 (h-screen): Full-screen video with NO copy overlay. Only a minimal top fade (for navbar legibility), a small floating "Rodizio Brasileño" eyebrow tag at top-center, and a scroll cue ("Descubre" + chevron) at the bottom edge. The video is 100% visible.
+  • Section 2 (below): Title, subtitle, description, CTAs, and stats on a solid charcoal background with ambient ember glows. Copy animates in on scroll (whileInView). Completely separate from the video.
+- Both sections are within the same Hero component (fragment). The `id="top"` anchor is on the video section.
+
+Verification:
+- Mobile (390px): VLM confirmed video fully visible on first screen, no large title/copy blocking it. Scrolling down reveals the title + copy on solid dark background. ✓
+- Desktop (1440px): VLM confirmed "video content is fully visible, no large title or copy text blocking the middle/bottom, layout keeps the video unobstructed." ✓
+- Video playing (paused=false, readyState=4). ✓
+- Lint: 0 errors.
+
+Stage Summary:
+- Hero video now fills the entire first screen with zero copy blocking it. Title, subtitle, description, buttons, and stats are in a dedicated section below the video on solid charcoal. User sees the FULL video, then scrolls to read the copy.

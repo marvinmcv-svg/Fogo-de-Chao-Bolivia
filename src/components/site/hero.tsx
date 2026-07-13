@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { Flame, UtensilsCrossed, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { SettingMap } from "@/lib/content";
@@ -10,9 +10,6 @@ const HERO_VIDEO = "/videos/hero-rodizio.mp4";
 const HERO_POSTER = "/videos/hero-rodizio-poster.jpg";
 
 export function Hero({ settings }: { settings?: SettingMap }) {
-  const { scrollYProgress } = useScroll();
-  const opacity = useTransform(scrollYProgress, [0, 0.4], [1, 0]);
-
   const headline = settings?.hero_headline ?? "Fogo de Chão";
   const sub = settings?.hero_sub ?? "El ritual del fuego. El arte del churrasco.";
   const desc =
@@ -25,9 +22,15 @@ export function Hero({ settings }: { settings?: SettingMap }) {
   const firstPart = headlineParts.join(" ");
 
   return (
-    <section id="top" className="relative min-h-screen w-full overflow-hidden grain bg-charcoal">
-      {/* ─────────── Full-screen video background ─────────── */}
-      <div className="absolute inset-0">
+    <>
+      {/* ═══════════════════════════════════════════════════════════════
+          SECTION 1 — Full-screen video. NO copy overlay. Video 100% visible.
+         ═══════════════════════════════════════════════════════════════ */}
+      <section
+        id="top"
+        className="relative h-screen min-h-[520px] w-full overflow-hidden grain bg-charcoal"
+      >
+        {/* The video — fills the entire viewport */}
         <video
           src={HERO_VIDEO}
           poster={HERO_POSTER}
@@ -35,39 +38,57 @@ export function Hero({ settings }: { settings?: SettingMap }) {
           loop
           muted
           playsInline
-          className="h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover"
         />
-        {/* Overlays: light at top (for navbar), strong at bottom (for copy legibility) */}
-        <div className="absolute inset-0 bg-gradient-to-b from-charcoal/60 via-transparent to-charcoal" />
-        <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/50 to-transparent" />
-      </div>
+        {/* Very subtle top fade ONLY for navbar legibility — rest of video is clean */}
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-charcoal/70 to-transparent pointer-events-none" />
 
-      {/* ─────────── Content — pushed to bottom so video is visible above ─────────── */}
-      <motion.div
-        style={{ opacity }}
-        className="relative z-10 min-h-screen flex flex-col justify-end px-5 sm:px-8 pb-10 pt-24 sm:pb-14"
-      >
-        <div className="w-full max-w-3xl mx-auto text-center">
-          {/* Eyebrow */}
+        {/* Minimal floating eyebrow tag (top center, doesn't block the video) */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="absolute top-20 sm:top-24 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 bg-charcoal/50 backdrop-blur-sm border border-gold/30 px-4 py-2 rounded-sm"
+        >
+          <Flame className="h-3.5 w-3.5 text-ember animate-flicker" strokeWidth={1.5} />
+          <span className="text-[10px] sm:text-[11px] tracking-[0.4em] uppercase text-gold">
+            Rodizio Brasileño
+          </span>
+        </motion.div>
+
+        {/* Scroll cue at the very bottom edge — doesn't block the video */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.2 }}
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2"
+        >
+          <span className="text-[9px] tracking-[0.3em] uppercase text-cream/50">Descubre</span>
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.2 }}
-            className="flex items-center justify-center gap-3 mb-4 sm:mb-5"
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
           >
-            <span className="h-px w-8 sm:w-12 bg-gold/60" />
-            <span className="inline-flex items-center gap-2 text-gold text-[10px] sm:text-[11px] tracking-[0.35em] sm:tracking-[0.4em] uppercase">
-              <Flame className="h-3.5 w-3.5 animate-flicker" strokeWidth={1.5} />
-              Rodizio Brasileño
-            </span>
-            <span className="h-px w-8 sm:w-12 bg-gold/60" />
+            <ChevronDown className="h-5 w-5 text-gold/70" />
           </motion.div>
+        </motion.div>
+      </section>
 
+      {/* ═══════════════════════════════════════════════════════════════
+          SECTION 2 — Title + copy on solid charcoal (below the video).
+          The video is fully visible above; this section is its own space.
+         ═══════════════════════════════════════════════════════════════ */}
+      <section className="relative w-full bg-charcoal py-16 sm:py-20 lg:py-24 overflow-hidden">
+        {/* Ambient ember glows */}
+        <div className="absolute -top-20 left-1/4 h-72 w-72 rounded-full bg-ember/8 blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-0 right-1/4 h-72 w-72 rounded-full bg-gold/5 blur-[100px] pointer-events-none" />
+
+        <div className="relative z-10 w-full max-w-3xl mx-auto px-5 sm:px-8 text-center">
           {/* Headline */}
           <motion.h1
             initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.1, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
             className="font-display font-medium text-cream leading-[0.95] text-[clamp(2.5rem,11vw,7rem)] tracking-tight"
           >
             {firstPart}{" "}
@@ -77,9 +98,10 @@ export function Hero({ settings }: { settings?: SettingMap }) {
           {/* Subheadline */}
           <motion.p
             initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.55 }}
-            className="mt-3 sm:mt-4 font-serif text-xl sm:text-2xl lg:text-3xl text-cream/85 italic"
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1, delay: 0.15 }}
+            className="mt-4 sm:mt-5 font-serif text-xl sm:text-2xl lg:text-3xl text-cream/85 italic"
           >
             {sub}
           </motion.p>
@@ -87,9 +109,10 @@ export function Hero({ settings }: { settings?: SettingMap }) {
           {/* Description */}
           <motion.p
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.7 }}
-            className="mt-3 sm:mt-4 text-cream/65 max-w-xl mx-auto text-sm sm:text-base lg:text-lg leading-relaxed"
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1, delay: 0.3 }}
+            className="mt-4 text-cream/65 max-w-xl mx-auto text-sm sm:text-base lg:text-lg leading-relaxed"
           >
             {desc}
           </motion.p>
@@ -97,9 +120,10 @@ export function Hero({ settings }: { settings?: SettingMap }) {
           {/* CTAs */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.85 }}
-            className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4"
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1, delay: 0.45 }}
+            className="mt-7 sm:mt-9 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4"
           >
             <Button
               asChild
@@ -115,7 +139,7 @@ export function Hero({ settings }: { settings?: SettingMap }) {
               asChild
               size="lg"
               variant="outline"
-              className="border-gold/40 text-cream hover:bg-gold/10 hover:text-gold hover:border-gold font-medium tracking-wide px-7 sm:px-9 py-5 sm:py-6 rounded-none bg-charcoal/40 backdrop-blur-sm text-sm sm:text-base w-full sm:w-auto"
+              className="border-gold/40 text-cream hover:bg-gold/10 hover:text-gold hover:border-gold font-medium tracking-wide px-7 sm:px-9 py-5 sm:py-6 rounded-none bg-transparent text-sm sm:text-base w-full sm:w-auto"
             >
               <a href="#cuts">Explorar los Cortes</a>
             </Button>
@@ -124,9 +148,10 @@ export function Hero({ settings }: { settings?: SettingMap }) {
           {/* Stats */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 1 }}
-            className="mt-8 sm:mt-12 grid grid-cols-3 gap-6 sm:gap-8 lg:gap-16 max-w-xl mx-auto"
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1, delay: 0.6 }}
+            className="mt-10 sm:mt-14 grid grid-cols-3 gap-6 sm:gap-8 lg:gap-16 max-w-xl mx-auto"
           >
             <div className="flex flex-col">
               <span className="font-display text-2xl sm:text-3xl lg:text-4xl text-gold">
@@ -150,21 +175,7 @@ export function Hero({ settings }: { settings?: SettingMap }) {
             </div>
           </motion.div>
         </div>
-      </motion.div>
-
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4 }}
-        style={{ opacity }}
-        className="hidden sm:flex absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex-col items-center gap-1"
-      >
-        <span className="text-[9px] tracking-[0.3em] uppercase text-cream/40">Descubre</span>
-        <motion.div animate={{ y: [0, 6, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}>
-          <ChevronDown className="h-4 w-4 text-gold/70" />
-        </motion.div>
-      </motion.div>
-    </section>
+      </section>
+    </>
   );
 }
