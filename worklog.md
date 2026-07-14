@@ -663,3 +663,34 @@ Stage Summary:
 - Page loader now has a realistic canvas-based fire animation (embers, sparks, smoke wisps, flickering fire glow) behind the Fogo de Chão logo.
 - Desktop hero uses the new 16:9 landscape video (brasargent_16x9.mp4) which naturally covers the wide desktop screen.
 - Mobile hero unchanged — still uses the portrait video that fills the mobile screen perfectly.
+
+---
+Task ID: 38 (master prompt for brand recreation)
+Agent: main (Z.ai Code)
+Task: Create a downloadable master prompt to recreate the website with a different brand identity.
+
+Work Log:
+- Reviewed full project structure: 50+ source files, 9 Prisma models, 15 public sections, 8 admin CRUD pages, AI chatbot, fire loader, image upload.
+- Created MASTER-PROMPT-Premium-Restaurant-Website.md (740 lines, 33.5KB) covering:
+  1. Brand Identity Swap Guide — placeholder table for all brand-specific values (name, colors, fonts, logo, copy, credentials, bot name).
+  2. Technology Stack — Next.js 16, TypeScript, Tailwind 4, shadcn/ui, Prisma, Framer Motion, z-ai-web-dev-sdk.
+  3. Project Structure — full file tree.
+  4. Database Schema — all 9 Prisma models with fields + seed data requirements.
+  5. Theme & Design System — CSS custom properties, color tokens, utility classes, all keyframe animations, font setup.
+  6. Public Website Sections — all 15 sections in order with key patterns (server component, ISR, DB-driven, responsive).
+  7. AI Chatbot — backend (z-ai-web-dev-sdk, live DB context, system prompt), frontend (floating widget, quick prompts, typing indicator), integration.
+  8. Admin Portal — auth system (SHA-256 cookie, username+password), route groups, admin shell, dashboard, CRUD page template, reservations (CSV export), settings, security checklist.
+  9. Image Upload — API route + reusable component (URL/upload dual-mode).
+  10. Fire Loader — canvas particle system (embers, sparks, smoke, glow).
+  11. Animations — all Framer Motion patterns + CSS keyframes.
+  12. Mobile Optimization — responsive rules, breakpoints, touch targets.
+  13. Build & Deploy — dev commands, production build, standalone server, common pitfalls (OOM from query logging).
+  14. File-by-File Build Checklist — ordered list of every file to create.
+- Saved to BOTH: project root (MASTER-PROMPT-Premium-Restaurant-Website.md) AND public/ folder (downloadable via browser).
+- Verified downloadable: HTTP 200, text/markdown, 33504 bytes at /MASTER-PROMPT-Premium-Restaurant-Website.md
+
+Stage Summary:
+- Master prompt is a 740-line, 33.5KB markdown file documenting the complete website architecture.
+- Available as a downloadable file at: https://[preview-url]/MASTER-PROMPT-Premium-Restaurant-Website.md
+- Also available at the project root for direct file access.
+- A coding agent can use this to recreate the entire website with any brand identity by filling in the placeholder table.
